@@ -26,7 +26,7 @@
         <button class="nav-item" data-page="activity" aria-label="Activity"><span class="nav-icon" aria-hidden="true">◷</span>Activity</button>
       </nav>
       <div class="sidebar-bottom">
-        <div class="help-card"><span class="help-spark" aria-hidden="true">✳</span><strong>Sharing works<br>better together.</strong><p>One place for every group's next big idea.</p><span class="help-line" aria-hidden="true"></span></div>
+        <div class="help-card"><span class="help-spark" aria-hidden="true">▦</span><strong>Demo workspace</strong><p>Catalog items and room holds are sample data.</p></div>
         <div class="profile"><div class="avatar" id="profile-avatar">GU</div><div class="profile-text"><strong id="profile-name">Guest visitor</strong><span id="profile-role">Explore sample workspace</span></div><button id="profile-options" class="more-button" aria-label="Demo access options" title="Demo access options" type="button">···</button></div>
       </div>
     </aside>
@@ -46,7 +46,7 @@
       <div class="field-grid"><label class="field-label" for="request-org">Your group<input id="request-org" name="organization" list="org-options" maxlength="60" required placeholder="Choose or enter a group"><datalist id="org-options"></datalist></label><label class="field-label" for="request-date">Needed by<input id="request-date" name="needBy" type="date" required></label></div>
       <div class="field-grid"><label class="field-label" for="request-resource">Resource<select id="request-resource" name="resourceId" required></select></label><label class="field-label" for="request-quantity">How many?<input id="request-quantity" name="quantity" type="number" min="1" max="20" value="1" required></label></div>
       <label class="field-label" for="request-note">Anything the team should know?<textarea id="request-note" name="note" maxlength="240" rows="3" placeholder="Optional details"></textarea></label>
-      <div class="modal-actions"><button class="button button-quiet" type="button" data-close>Cancel</button><button id="request-submit" class="button button-primary" type="submit">Send request <span aria-hidden="true">→</span></button></div>
+      <div class="modal-actions"><button class="button button-quiet" type="button" data-close>Cancel</button><button id="request-submit" class="button button-primary" type="submit">Send request</button></div>
     </form>
   </dialog>
   <dialog id="resource-dialog" class="modal">
@@ -55,7 +55,7 @@
       <label class="field-label" for="resource-name">Resource name<input id="resource-name" name="name" maxlength="70" required placeholder="e.g. Portable speaker"></label>
       <div class="field-grid"><label class="field-label" for="resource-category">Category<select id="resource-category" name="category" required><option>Audio</option><option>Event gear</option><option>Media</option><option>Creative</option><option>Tech</option><option>Other</option></select></label><label class="field-label" for="resource-total">Units available<input id="resource-total" name="total" type="number" min="1" max="100" value="1" required></label></div>
       <label class="field-label" for="resource-location">Where is it kept?<input id="resource-location" name="location" maxlength="80" placeholder="e.g. Activities storage · cabinet 2"></label>
-      <div class="modal-actions"><button class="button button-quiet" type="button" data-close-resource>Cancel</button><button class="button button-primary" type="submit">Add to inventory <span aria-hidden="true">→</span></button></div>
+      <div class="modal-actions"><button class="button button-quiet" type="button" data-close-resource>Cancel</button><button class="button button-primary" type="submit">Add to inventory</button></div>
     </form>
   </dialog>
   <dialog id="booking-dialog" class="modal">
@@ -65,7 +65,7 @@
       <label class="field-label" for="booking-title">What is the event?<input id="booking-title" name="title" maxlength="80" required placeholder="e.g. Chess club practice"></label>
       <div class="field-grid"><label class="field-label" for="booking-org">Club or group<input id="booking-org" name="organization" list="booking-org-options" maxlength="60" required placeholder="Choose or enter a group"><datalist id="booking-org-options"></datalist></label><label class="field-label" for="booking-date">Date<input id="booking-date" name="date" type="date" required></label></div>
       <div class="field-grid"><label class="field-label" for="booking-start">Starts<select id="booking-start" name="start" required></select></label><label class="field-label" for="booking-end">Ends<select id="booking-end" name="end" required></select></label></div>
-      <div class="modal-actions"><button class="button button-quiet" type="button" data-close-booking>Cancel</button><button class="button button-primary" type="submit">Send sample request <span aria-hidden="true">→</span></button></div>
+      <div class="modal-actions"><button class="button button-quiet" type="button" data-close-booking>Cancel</button><button class="button button-primary" type="submit">Send sample request</button></div>
     </form>
   </dialog>
   <dialog id="access-dialog" class="modal">

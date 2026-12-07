@@ -79,3 +79,120 @@
   .room-calendar-callout{align-items:flex-start;flex-direction:column}
 }
 
+/* Clearer type, uncluttered sample states, and a mobile-friendly calendar. */
+.help-card:after{content:none}
+.help-card{overflow:visible;background:#f7f5f5;border-color:#e8e1e2}
+.help-spark{margin-bottom:8px;color:var(--forest)}
+.help-card strong{font-size:16px}
+.help-card p{max-width:none;font-size:14px;line-height:1.45;color:#5f5859}
+.workspace-label,.eyebrow{font-size:11px}
+.brand-copy small{font-size:10px}
+.nav-item{font-size:15px}
+.profile-text strong{font-size:13px}
+.profile-text span{font-size:12px}
+.topbar .breadcrumbs{font-size:13px}
+.button{font-size:14px}
+.button-small{font-size:13px}
+.readonly-note{font-size:13px;line-height:1.45;color:#51494b}
+.welcome-row h1,.page-heading h1{line-height:1.22;letter-spacing:-.7px}
+.welcome-row p:not(.eyebrow),.page-heading p:not(.eyebrow){font-size:14px;line-height:1.5;color:#51494b}
+.date-chip{font-size:12px}
+.hero-kicker{font-size:12px}
+.hero p{font-size:14px;line-height:1.45;color:#51494b}
+.hero-art>span{font-size:12px}
+.stat-head{font-size:13px}
+.stat-value span{font-size:13px}
+.stat-foot{font-size:12px;color:#51494b;line-height:1.4}
+.panel-title{font-size:16px}
+.panel-subtitle{font-size:13px;line-height:1.4;color:#51494b}
+.request-copy strong{font-size:13px}
+.request-copy span{font-size:12px;color:#51494b}
+.status{font-size:12px}
+.tiny-date{font-size:12px;color:#51494b}
+.activity-item strong{font-size:14px}
+.activity-item span{font-size:12px;color:#51494b;line-height:1.45}
+.empty-state{font-size:14px}
+.search-box input,.select-control{font-size:14px}
+.resource-available,.resource-unavailable{font-size:13px}
+.resource-card h3{font-size:16px}
+.resource-category{font-size:13px}
+.resource-meta{font-size:12px;color:#51494b;line-height:1.4}
+.data-table th{font-size:12px}
+.data-table td{font-size:13px}
+.data-table td:first-child,.table-primary{font-size:13px}
+.table-secondary{font-size:12px;color:#51494b}
+.action-button{font-size:12px;padding:8px 9px}
+.filter-tab{font-size:13px}
+.app-footer{font-size:12px;color:#51494b}
+.space-card h2{font-size:20px;line-height:1.25}
+.space-location,.space-details{font-size:14px;line-height:1.45;color:#51494b}
+.sample-tag{font-size:12px}
+.calendar-weekday{font-size:13px}
+.calendar-event{font-size:12px}
+.calendar-event strong{font-size:12px}
+.calendar-event small{font-size:11px}
+.review-row strong{font-size:15px}
+.review-row span{font-size:13px;color:#51494b}
+.field-label{font-size:14px}
+.field-label input,.field-label select,.field-label textarea{font-size:15px}
+.modal-intro{font-size:14px;line-height:1.45}
+.toast{font-size:14px}
+.hero-link,.text-button{font-size:14px}
+.table-wrap{max-width:100%;overflow:auto;overscroll-behavior-x:contain}
+.calendar-agenda,.calendar-empty{display:none}
+.calendar-agenda{margin:0;padding:0;list-style:none}
+.calendar-agenda li{display:grid;grid-template-columns:minmax(92px,.55fr) minmax(0,1fr);gap:12px;align-items:start;padding:13px 0;border-top:1px solid var(--line)}
+.calendar-agenda time,.calendar-agenda li>div{display:grid;gap:4px}
+.calendar-agenda time strong,.calendar-agenda li>div strong{font-size:14px;color:#302a2b}
+.calendar-agenda time span,.calendar-agenda li>div span,.calendar-empty{font-size:13px;line-height:1.45;color:#51494b}
+.calendar-agenda li>div strong{overflow-wrap:anywhere}
+@media(max-width:800px){
+  .help-card p{max-width:none}
+  .calendar-panel{overflow:visible}
+}
+@media(max-width:560px){
+  .demo-banner{min-height:40px;height:auto;padding-top:6px;padding-bottom:6px;font-size:11px;flex-wrap:wrap;line-height:1.35}
+  .demo-banner>span:last-of-type{font-size:11px}
+  .banner-reset{font-size:11px}
+  .welcome-row h1{font-size:26px;max-width:100%}
+  .welcome-row p:not(.eyebrow){max-width:100%;font-size:15px}
+  .hero h2{font-size:22px;max-width:100%}
+  .hero p{max-width:100%;font-size:15px}
+  .stats-grid{gap:10px}
+  .stat-card{padding:13px 11px}
+  .stat-head,.stat-value span{font-size:12px}
+  .stat-foot{font-size:12px}
+  .request-row{grid-template-columns:30px minmax(0,1fr);padding:10px 0}
+  .row-side{grid-column:2;display:flex;justify-content:space-between;align-items:center;width:100%}
+  .request-copy strong{white-space:normal;line-height:1.4}
+  .request-copy span{white-space:normal;line-height:1.4}
+  .panel-title{font-size:15px}
+  .panel-subtitle{font-size:12px}
+  .activity-item strong{font-size:14px}
+  .activity-item span{font-size:12px}
+  .page-heading h1{font-size:26px}
+  .page-heading p:not(.eyebrow){font-size:15px}
+  .resource-meta{font-size:12px}
+  .filter-tabs{max-width:100%;overflow-x:auto;overscroll-behavior-x:contain}
+  .filter-tab{font-size:13px;padding:8px 10px}
+  .table-wrap{max-width:calc(100vw - 30px)}
+  .data-table th,.data-table td{font-size:12px}
+  .data-table td:first-child,.table-primary{font-size:13px}
+  .calendar-heading{flex-wrap:wrap;gap:12px}
+  .calendar-heading h2{font-size:22px}
+  .calendar-grid{display:none}
+  .calendar-agenda{display:block}
+  .calendar-empty{display:block}
+  .space-card .button{font-size:14px}
+  .field-grid{grid-template-columns:1fr;gap:0}
+  .field-label{font-size:14px}
+  .modal{max-height:calc(100dvh - 24px);overflow-y:auto}
+  .modal-form{padding:18px}
+  .modal-top h2{font-size:24px}
+  .app-footer{font-size:11px}
+  .nav-item,.nav-item:not(.active){font-size:12px}
+  .nav-count{right:calc(50% - 22px)}
+  .role-option span{font-size:14px}
+  #profile-options-top::after{font-size:12px}
+}
+
