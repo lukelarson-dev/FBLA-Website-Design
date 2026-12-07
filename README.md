@@ -30,6 +30,7 @@ npm test
 - Review a recent activity history.
 - Browse fictional meeting spaces and a sample monthly calendar.
 - Send a room request and check for overlapping sample holds; requests stay in that browser only.
+- Switch between club-member and staff-coordinator demo roles to preview a review flow. No school credentials are requested.
 - Use the responsive layout and keyboard-accessible controls on desktop and mobile.
 
 ## Project structure
@@ -64,4 +65,4 @@ The request lifecycle is `pending → approved → checked_out → returned`. Ea
 
 Locally, Kitline binds to `127.0.0.1` and stores data in the project folder. In production, it binds to the platform network, uses its mounted persistent volume, and runs in read-only mode. The public version is intended for browsing the example inventory and workflow.
 
-This project is a small example, not a production resource system. It has no user accounts, sign-in, role-based permissions, or shared room-booking database. Do not enter real student information, and do not treat sample spaces or requests as school-authorized availability.
+This project is a small example, not a production resource system. Its demo-role switch is not authentication and provides no real access control. The site has no user accounts, sign-in, role-based permissions, or shared room-booking database. Do not enter real student information, and do not treat sample spaces or requests as school-authorized availability.

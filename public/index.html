@@ -27,7 +27,7 @@
       </nav>
       <div class="sidebar-bottom">
         <div class="help-card"><span class="help-spark" aria-hidden="true">✳</span><strong>Sharing works<br>better together.</strong><p>One place for every group's next big idea.</p><span class="help-line" aria-hidden="true"></span></div>
-        <div class="profile"><div class="avatar">WH</div><div class="profile-text"><strong>Campus Desk</strong><span>Sample coordinator</span></div><button class="more-button" aria-label="Profile options" title="Profile options" type="button">···</button></div>
+        <div class="profile"><div class="avatar" id="profile-avatar">GU</div><div class="profile-text"><strong id="profile-name">Guest visitor</strong><span id="profile-role">Explore sample workspace</span></div><button id="profile-options" class="more-button" aria-label="Demo access options" title="Demo access options" type="button">···</button></div>
       </div>
     </aside>
     <main id="main" class="main-area" tabindex="-1">
@@ -67,6 +67,16 @@
       <div class="field-grid"><label class="field-label" for="booking-start">Starts<select id="booking-start" name="start" required></select></label><label class="field-label" for="booking-end">Ends<select id="booking-end" name="end" required></select></label></div>
       <div class="modal-actions"><button class="button button-quiet" type="button" data-close-booking>Cancel</button><button class="button button-primary" type="submit">Send sample request <span aria-hidden="true">→</span></button></div>
     </form>
+  </dialog>
+  <dialog id="access-dialog" class="modal">
+    <div class="modal-form">
+      <div class="modal-top"><div><p class="eyebrow">DEMO ACCESS</p><h2>Choose a sample role.</h2><p class="modal-intro">This preview uses no school account or password. Your role and requests stay in this browser and do not control real access.</p></div><button class="icon-button" type="button" data-close-access aria-label="Close dialog">×</button></div>
+      <div class="role-options">
+        <button class="role-option" type="button" data-role="member"><strong>Club member</strong><span>Explore the catalog and send sample room requests.</span></button>
+        <button class="role-option" type="button" data-role="coordinator"><strong>Staff coordinator</strong><span>Review or approve sample requests saved in this browser.</span></button>
+        <button class="role-option role-guest" type="button" data-role="guest"><strong>Continue as visitor</strong><span>Browse without choosing a role.</span></button>
+      </div>
+    </div>
   </dialog>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 </body>
