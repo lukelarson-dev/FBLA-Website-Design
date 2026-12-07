@@ -192,11 +192,22 @@ function openBooking(roomId = '') {
   const form = $('#booking-form'); form.reset();
   $('#booking-room').innerHTML = (state.data.rooms || []).map(room=>`<option value="${esc(room.id)}" ${room.id===roomId?'selected':''}>${esc(room.name)} · up to ${room.capacity}</option>`).join('');
   $('#booking-org-options').innerHTML = state.data.organizations.map(name=>`<option value="${esc(name)}"></option>`).join('');
-  const now = new Date(); const date = new Date(Math.max(now.getTime(), state.calendarMonth.getTime()));
-  $('#booking-date').min = localDateKey(now); $('#booking-date').value = localDateKey(date);
+  const now = new Date(); const today = new Date(now.getFullYear(),now.getMonth(),now.getDate()); const todayKey = localDateKey(today);
+  const monthStart = new Date(state.calendarMonth.getFullYear(),state.calendarMonth.getMonth(),1);
+  const dateInput = $('#booking-date'); dateInput.min = todayKey; dateInput.value = localDateKey(monthStart > today ? monthStart : today);
   const slots = []; for (let hour=14; hour<=20; hour++) for (const min of ['00','30']) if (!(hour===20 && min==='30')) slots.push(`${String(hour).padStart(2,'0')}:${min}`);
-  $('#booking-start').innerHTML = slots.map(time=>`<option value="${time}">${new Intl.DateTimeFormat('en-US',{hour:'numeric',minute:'2-digit'}).format(new Date(`2000-01-01T${time}:00`))}</option>`).join('');
-  $('#booking-end').innerHTML = slots.slice(1).map(time=>`<option value="${time}">${new Intl.DateTimeFormat('en-US',{hour:'numeric',minute:'2-digit'}).format(new Date(`2000-01-01T${time}:00`))}</option>`).join('');
+  const minutes = time => { const [hour,minute] = time.split(':').map(Number); return hour*60+minute; };
+  const option = time => `<option value="${time}">${new Intl.DateTimeFormat('en-US',{hour:'numeric',minute:'2-digit'}).format(new Date(`2000-01-01T${time}:00`))}</option>`;
+  const syncTimes = () => {
+    const earliest = dateInput.value === todayKey ? Math.ceil((now.getHours()*60+now.getMinutes())/30)*30 : 14*60;
+    const starts = slots.filter(time=>minutes(time)>=earliest&&slots.some(end=>minutes(end)>minutes(time)));
+    if (!starts.length && dateInput.value === todayKey) { const tomorrow = new Date(today); tomorrow.setDate(tomorrow.getDate()+1); dateInput.value=localDateKey(tomorrow); return syncTimes(); }
+    $('#booking-start').innerHTML = starts.map(option).join('');
+    const start = starts[0] || slots[0]; $('#booking-start').value = start;
+    const ends = slots.filter(time=>minutes(time)>minutes(start));
+    $('#booking-end').innerHTML = ends.map(option).join(''); $('#booking-end').value = ends[0] || '';
+  };
+  dateInput.onchange = syncTimes; syncTimes();
   if (typeof bookingDialog.showModal === 'function') bookingDialog.showModal(); else showToast('Room requests need a modern browser.');
 }
 function openRequest() {
@@ -306,6 +317,7 @@ $('#resource-form').addEventListener('submit', async event => {
 $('#booking-form').addEventListener('submit', event => {
   event.preventDefault();
   const form = Object.fromEntries(new FormData(event.currentTarget).entries());
+  if (new Date(`${form.date}T${form.start}:00`) <= new Date()) return showToast('Choose a future start time.');
   if (form.end <= form.start) return showToast('Choose an end time after the start time.');
   const overlaps = allBookings().some(item => item.roomId===form.roomId && item.date===form.date && form.start < item.end && form.end > item.start);
   if (overlaps) return showToast('That sample space already has a hold at that time.');
