@@ -1,6 +1,6 @@
 # Kitline — Weber High resource desk
 
-Kitline is a campus resource desk example inspired by Weber High School. It gives Warrior clubs and groups a shared catalog, request queue, checkout flow, and activity history.
+Kitline is a campus resource desk example inspired by Weber High School. It gives Warrior clubs and groups a sample resource catalog, request queue, checkout flow, room calendar, and activity history.
 
 This is an independent example project, not an official Weber High School service. Public Weber High organization names inform the sample group list; every resource, request, and activity record is fictional.
 
@@ -28,6 +28,8 @@ npm test
 - Approve or decline requests, then track checkouts and returns.
 - Keep inventory counts in step with reservations and equipment in use.
 - Review a recent activity history.
+- Browse fictional meeting spaces and a sample monthly calendar.
+- Send a room request and check for overlapping sample holds; requests stay in that browser only.
 - Use the responsive layout and keyboard-accessible controls on desktop and mobile.
 
 ## Project structure
@@ -38,7 +40,7 @@ npm test
 | `public/index.html` | Page structure and labeled forms |
 | `public/styles.css` | Original responsive interface styles |
 | `public/app.js` | Page rendering and API interactions |
-| sample-data.json | Fictional example inventory and activity used to seed local data |
+| sample-data.json | Fictional example groups, inventory, room descriptions, holds, and activity |
 | `data/state.json` | Local JSON data store, generated on first launch |
 | `test/server.test.js` | API lifecycle, validation, static files, and read-only checks |
 | `PROJECT-GUIDE.md` | Feature tour and walkthrough |
@@ -62,5 +64,4 @@ The request lifecycle is `pending → approved → checked_out → returned`. Ea
 
 Locally, Kitline binds to `127.0.0.1` and stores data in the project folder. In production, it binds to the platform network, uses its mounted persistent volume, and runs in read-only mode. The public version is intended for browsing the example inventory and workflow.
 
-This project is a small single-process example, not a production resource system. It has no user accounts, sign-in, or role-based permissions. Keep real student names and private information out of it. The hosting guide explains these limits and the safer public setup.
-
+This project is a small example, not a production resource system. It has no user accounts, sign-in, role-based permissions, or shared room-booking database. Do not enter real student information, and do not treat sample spaces or requests as school-authorized availability.

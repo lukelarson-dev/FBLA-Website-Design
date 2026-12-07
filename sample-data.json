@@ -177,6 +177,23 @@
     "Multicultural Club",
     "Choir",
     "Future Farmers of America",
-    "Latinos in Action"
+    "Latinos in Action",
+    "Student Government",
+    "Robotics Club",
+    "Art Club",
+    "Key Club",
+    "Future Business Leaders of America"
+  ],
+  "rooms": [
+    { "id": "room-01", "name": "Flexible meeting room", "type": "Meeting", "capacity": 24, "amenities": ["Tables", "Whiteboard", "Display"], "location": "Sample location · verify with school" },
+    { "id": "room-02", "name": "Collaboration studio", "type": "Workshop", "capacity": 18, "amenities": ["Moveable tables", "Display", "Power"], "location": "Sample location · verify with school" },
+    { "id": "room-03", "name": "Presentation room", "type": "Presentation", "capacity": 40, "amenities": ["Projector", "Audio", "Lectern"], "location": "Sample location · verify with school" },
+    { "id": "room-04", "name": "Small group room", "type": "Meeting", "capacity": 10, "amenities": ["Round table", "Whiteboard"], "location": "Sample location · verify with school" }
+  ],
+  "roomReservations": [
+    { "id": "demo-01", "roomId": "room-01", "title": "Chess club practice", "organization": "Chess", "date": "2026-12-08", "start": "15:00", "end": "16:30", "status": "Sample hold" },
+    { "id": "demo-02", "roomId": "room-03", "title": "Winter showcase planning", "organization": "Multicultural Club", "date": "2026-12-10", "start": "15:30", "end": "17:00", "status": "Sample hold" },
+    { "id": "demo-03", "roomId": "room-02", "title": "Kindness week prep", "organization": "Hope Squad", "date": "2026-12-12", "start": "10:00", "end": "12:00", "status": "Sample hold" },
+    { "id": "demo-04", "roomId": "room-04", "title": "Editorial meeting", "organization": "Warrior News", "date": "2026-12-15", "start": "15:00", "end": "16:00", "status": "Sample hold" }
   ]
 }

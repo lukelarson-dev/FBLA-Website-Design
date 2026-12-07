@@ -56,6 +56,8 @@ async function bodyJson(req) {
 function snapshot(state, readOnly = false) {
   return {
     ...state,
+    rooms: state.rooms || clone(seed.rooms || []),
+    roomReservations: state.roomReservations || clone(seed.roomReservations || []),
     readOnly,
     resources: state.resources.map(item => ({ ...item, available: available(item) })),
     stats: {
@@ -164,4 +166,3 @@ if (require.main === module) {
 }
 
 module.exports = { createServer, readState, writeState, snapshot, available, seed };
-

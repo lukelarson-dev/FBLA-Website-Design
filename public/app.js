@@ -1,9 +1,11 @@
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
-const state = { data: null, page: 'overview', requestFilter: 'all', inventoryFilter: 'All', search: '' };
+const state = { data: null, page: 'overview', requestFilter: 'all', inventoryFilter: 'All', search: '', calendarMonth: new Date(new Date().getFullYear(), new Date().getMonth(), 1), localBookings: [] };
 const content = $('#page-content');
 const dialog = $('#request-dialog');
 const resourceDialog = $('#resource-dialog');
+const bookingDialog = $('#booking-dialog');
+try { state.localBookings = JSON.parse(localStorage.getItem('kitline-demo-room-requests') || '[]'); } catch { state.localBookings = []; }
 let toastTimer;
 
 function esc(value = '') {
@@ -33,6 +35,8 @@ function statusLabel(value) {
   return ({ checked_out: 'Checked out', returned: 'Returned' })[value] || value.charAt(0).toUpperCase() + value.slice(1);
 }
 function statusPill(status) { return `<span class="status ${esc(status)}">${esc(statusLabel(status))}</span>`; }
+function localDateKey(date) { return [date.getFullYear(), String(date.getMonth()+1).padStart(2,'0'), String(date.getDate()).padStart(2,'0')].join('-'); }
+function allBookings() { return [...(state.data?.roomReservations || []), ...state.localBookings]; }
 
 async function api(url, options = {}) {
   const response = await fetch(url, { ...options, headers: { ...(options.body ? { 'Content-Type': 'application/json' } : {}), ...options.headers } });
@@ -122,9 +126,22 @@ function activityPage() {
   return `${pageHeading('A SHARED RECORD', 'Activity', 'A simple audit trail helps every group stay in the loop.')}
     <section class="panel"><div class="panel-head"><div><h2 class="panel-title">Latest updates</h2><p class="panel-subtitle">Most recent changes first</p></div><span class="tiny-date">${state.data.events.length} events</span></div><div class="activity-list">${state.data.events.map(activityMarkup).join('') || '<div class="empty-state">No activity yet.</div>'}</div></section>`;
 }
+function spacesPage() {
+  const month = state.calendarMonth;
+  const label = new Intl.DateTimeFormat('en-US', { month: 'long', year: 'numeric' }).format(month);
+  const rooms = state.data.rooms || [];
+  const reservations = allBookings();
+  const first = new Date(month.getFullYear(), month.getMonth(), 1);
+  const start = new Date(first); start.setDate(1 - first.getDay());
+  const days = Array.from({length:42}, (_, index) => { const day = new Date(start); day.setDate(start.getDate()+index); const key=localDateKey(day); const events=reservations.filter(item=>item.date===key); return `<div class="calendar-day ${day.getMonth()===month.getMonth()?'':'outside-month'} ${key===localDateKey(new Date())?'today':''}"><span class="calendar-date">${day.getDate()}</span><div class="calendar-events">${events.map(item=>`<div class="calendar-event" title="${esc(item.title)} · ${esc(item.organization)}"><strong>${esc(item.start)}</strong> ${esc(item.title)}<small>${esc(rooms.find(room=>room.id===item.roomId)?.name||'Space')}</small></div>`).join('')}</div></div>`; }).join('');
+  return `${pageHeading('ROOMS & SPACES', 'Find a place to meet.', 'Browse sample spaces, check the calendar, and send a room request.', '<span class="sample-tag">SAMPLE AVAILABILITY</span>')}
+    <div class="readonly-note" role="note"><span aria-hidden="true">◉</span> Example only: room names and holds are fictional. Requests save in this browser and do not book real school space.</div>
+    <section class="space-grid" aria-label="Sample spaces">${rooms.map(room=>`<article class="space-card"><div class="space-card-top"><span class="space-symbol" aria-hidden="true">▤</span><span class="resource-category">${esc(room.type)}</span></div><h2>${esc(room.name)}</h2><p class="space-location">${esc(room.location)}</p><div class="space-details"><span>Up to ${room.capacity}</span><span>${room.amenities.map(esc).join(' · ')}</span></div><button class="button button-primary button-small" data-book-room="${esc(room.id)}" type="button">Request this space →</button></article>`).join('')}</section>
+    <section class="panel calendar-panel"><div class="calendar-heading"><div><p class="eyebrow">SAMPLE ROOM HOLDS</p><h2>${esc(label)}</h2><p class="panel-subtitle">Requests from this browser appear here after you send them.</p></div><div class="calendar-controls"><button class="icon-button" data-month="prev" aria-label="Previous month">‹</button><button class="button button-quiet button-small" data-month="today">Today</button><button class="icon-button" data-month="next" aria-label="Next month">›</button></div></div><div class="calendar-grid"><div class="calendar-weekday">Sun</div><div class="calendar-weekday">Mon</div><div class="calendar-weekday">Tue</div><div class="calendar-weekday">Wed</div><div class="calendar-weekday">Thu</div><div class="calendar-weekday">Fri</div><div class="calendar-weekday">Sat</div>${days}</div></section>`;
+}
 function render() {
   if (!state.data) return;
-  const names = { overview: 'Overview', inventory: 'Inventory', requests: 'Requests', activity: 'Activity' };
+  const names = { overview: 'Overview', inventory: 'Inventory', spaces: 'Spaces', requests: 'Requests', activity: 'Activity' };
   $('#crumb-current').textContent = names[state.page];
   $$('.nav-item').forEach(item => {
     const active = item.dataset.page === state.page;
@@ -134,11 +151,22 @@ function render() {
   $('#inventory-count').textContent = state.data.resources.length;
   $('#pending-count').textContent = state.data.stats.pending;
   $('#new-request-top').hidden = state.data.readOnly;
-  content.innerHTML = ({ overview, inventory: inventoryPage, requests: requestsPage, activity: activityPage })[state.page]();
-  if (state.data.readOnly) content.insertAdjacentHTML('afterbegin', '<div class="readonly-note" role="note"><span aria-hidden="true">◉</span> Example workspace · sample inventory and activity · updates disabled.</div>');
+  content.innerHTML = ({ overview, inventory: inventoryPage, spaces: spacesPage, requests: requestsPage, activity: activityPage })[state.page]();
+  if (state.data.readOnly) content.insertAdjacentHTML('afterbegin', '<div class="readonly-note" role="note"><span aria-hidden="true">◉</span> Example workspace · sample inventory and activity. Space requests are saved only in this browser.</div>');
   const search = $('#inventory-search');
   if (search) search.addEventListener('input', () => { state.search = search.value; const cursor = search.selectionStart; render(); $('#inventory-search').focus(); $('#inventory-search').setSelectionRange(cursor, cursor); });
   $('#category-filter')?.addEventListener('change', event => { state.inventoryFilter = event.target.value; render(); });
+}
+function openBooking(roomId = '') {
+  const form = $('#booking-form'); form.reset();
+  $('#booking-room').innerHTML = (state.data.rooms || []).map(room=>`<option value="${esc(room.id)}" ${room.id===roomId?'selected':''}>${esc(room.name)} · up to ${room.capacity}</option>`).join('');
+  $('#booking-org-options').innerHTML = state.data.organizations.map(name=>`<option value="${esc(name)}"></option>`).join('');
+  const now = new Date(); const date = new Date(Math.max(now.getTime(), state.calendarMonth.getTime()));
+  $('#booking-date').min = localDateKey(now); $('#booking-date').value = localDateKey(date);
+  const slots = []; for (let hour=14; hour<=20; hour++) for (const min of ['00','30']) if (!(hour===20 && min==='30')) slots.push(`${String(hour).padStart(2,'0')}:${min}`);
+  $('#booking-start').innerHTML = slots.map(time=>`<option value="${time}">${new Intl.DateTimeFormat('en-US',{hour:'numeric',minute:'2-digit'}).format(new Date(`2000-01-01T${time}:00`))}</option>`).join('');
+  $('#booking-end').innerHTML = slots.slice(1).map(time=>`<option value="${time}">${new Intl.DateTimeFormat('en-US',{hour:'numeric',minute:'2-digit'}).format(new Date(`2000-01-01T${time}:00`))}</option>`).join('');
+  if (typeof bookingDialog.showModal === 'function') bookingDialog.showModal(); else showToast('Room requests need a modern browser.');
 }
 function openRequest() {
   if (state.data.readOnly) return showToast('This workspace is currently view only.');
@@ -169,8 +197,11 @@ document.addEventListener('click', async event => {
   if (nav) { state.page = nav.dataset.page || nav.dataset.nav; state.search = ''; render(); $('#main').focus({ preventScroll: true }); return; }
   if (event.target.closest('#new-request-top, [data-open-request]')) { openRequest(); return; }
   if (event.target.closest('[data-open-resource]')) { openResource(); return; }
+  const book = event.target.closest('[data-book-room]'); if (book) { openBooking(book.dataset.bookRoom); return; }
+  const monthButton = event.target.closest('[data-month]'); if (monthButton) { if(monthButton.dataset.month==='today') state.calendarMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1); else state.calendarMonth=new Date(state.calendarMonth.getFullYear(),state.calendarMonth.getMonth()+(monthButton.dataset.month==='next'?1:-1),1); render(); return; }
   if (event.target.closest('[data-close]')) { dialog.close(); return; }
   if (event.target.closest('[data-close-resource]')) { resourceDialog.close(); return; }
+  if (event.target.closest('[data-close-booking]')) { bookingDialog.close(); return; }
   const filter = event.target.closest('[data-filter]');
   if (filter) { state.requestFilter = filter.dataset.filter; render(); return; }
   const action = event.target.closest('[data-action]');
@@ -209,7 +240,19 @@ $('#resource-form').addEventListener('submit', async event => {
   } catch (error) { showToast(error.message); }
   finally { submit.disabled = false; }
 });
+$('#booking-form').addEventListener('submit', event => {
+  event.preventDefault();
+  const form = Object.fromEntries(new FormData(event.currentTarget).entries());
+  if (form.end <= form.start) return showToast('Choose an end time after the start time.');
+  const overlaps = allBookings().some(item => item.roomId===form.roomId && item.date===form.date && form.start < item.end && form.end > item.start);
+  if (overlaps) return showToast('That sample space already has a hold at that time.');
+  const room = state.data.rooms.find(item=>item.id===form.roomId);
+  const booking = { ...form, id: `local-${Date.now()}`, status: 'Sample request' };
+  state.localBookings.unshift(booking);
+  try { localStorage.setItem('kitline-demo-room-requests', JSON.stringify(state.localBookings)); } catch { showToast('This browser could not save the sample request.'); return; }
+  bookingDialog.close(); render(); showToast(`Sample request saved for ${room?.name || 'the space'} on this device.`);
+});
 $('#request-dialog').addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
 $('#resource-dialog').addEventListener('click', event => { if (event.target === resourceDialog) resourceDialog.close(); });
+$('#booking-dialog').addEventListener('click', event => { if (event.target === bookingDialog) bookingDialog.close(); });
 loadSnapshot();
-

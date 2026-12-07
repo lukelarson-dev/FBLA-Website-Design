@@ -21,6 +21,7 @@
       <nav class="nav-list" aria-label="Workspace">
         <button class="nav-item active" data-page="overview" aria-label="Overview" aria-current="page"><span class="nav-icon" aria-hidden="true">⌂</span>Overview</button>
         <button class="nav-item" data-page="inventory" aria-label="Inventory"><span class="nav-icon" aria-hidden="true">▦</span>Inventory<span class="nav-count" id="inventory-count">8</span></button>
+        <button class="nav-item" data-page="spaces" aria-label="Spaces"><span class="nav-icon" aria-hidden="true">▤</span>Spaces</button>
         <button class="nav-item" data-page="requests" aria-label="Requests"><span class="nav-icon" aria-hidden="true">↗</span>Requests<span class="nav-count accent-count" id="pending-count">2</span></button>
         <button class="nav-item" data-page="activity" aria-label="Activity"><span class="nav-icon" aria-hidden="true">◷</span>Activity</button>
       </nav>
@@ -57,7 +58,16 @@
       <div class="modal-actions"><button class="button button-quiet" type="button" data-close-resource>Cancel</button><button class="button button-primary" type="submit">Add to inventory <span aria-hidden="true">→</span></button></div>
     </form>
   </dialog>
+  <dialog id="booking-dialog" class="modal">
+    <form id="booking-form" class="modal-form">
+      <div class="modal-top"><div><p class="eyebrow">SAMPLE ROOM REQUEST</p><h2>Request a space.</h2><p class="modal-intro">This demo request is saved only in this browser. It does not reserve a real school room.</p></div><button class="icon-button" type="button" data-close-booking aria-label="Close dialog">×</button></div>
+      <label class="field-label" for="booking-room">Space<select id="booking-room" name="roomId" required></select></label>
+      <label class="field-label" for="booking-title">What is the event?<input id="booking-title" name="title" maxlength="80" required placeholder="e.g. Chess club practice"></label>
+      <div class="field-grid"><label class="field-label" for="booking-org">Club or group<input id="booking-org" name="organization" list="booking-org-options" maxlength="60" required placeholder="Choose or enter a group"><datalist id="booking-org-options"></datalist></label><label class="field-label" for="booking-date">Date<input id="booking-date" name="date" type="date" required></label></div>
+      <div class="field-grid"><label class="field-label" for="booking-start">Starts<select id="booking-start" name="start" required></select></label><label class="field-label" for="booking-end">Ends<select id="booking-end" name="end" required></select></label></div>
+      <div class="modal-actions"><button class="button button-quiet" type="button" data-close-booking>Cancel</button><button class="button button-primary" type="submit">Send sample request <span aria-hidden="true">→</span></button></div>
+    </form>
+  </dialog>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 </body>
 </html>
-
