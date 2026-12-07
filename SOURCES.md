@@ -1,10 +1,11 @@
 # Sources and attributions
 
-Kitline uses an original interface, Weber High-inspired red and black colors, and fictional inventory and activity. It is an independent sample project, not an official Weber High School service. No school logo, student information, photos, or school-owned inventory are included.
+Kitline uses an original interface, Weber High-inspired red and black colors, and fictional inventory and activity. It is an independent sample project, not an official Weber High School service. The hero uses the official Weber High Centennial banner; no student information or school-owned inventory is included.
 
 ## School references
 
 - **Weber High School, Student Organizations.** Used only to choose names for the example group list: <https://www.weber.k12.ut.us/o/whs/page/clubs-and-groups>.
+- **Weber High School homepage, Centennial Celebration banner.** Used in the example homepage hero: <https://www.weber.k12.ut.us/o/whs>.
 - **Utah High School Activities Association, Weber Warriors directory.** Lists Weber High School colors as red and black: <https://uhsaa.org/school-directory/?Reg=1&id=Weber&schoolID=131>.
 
 ## References

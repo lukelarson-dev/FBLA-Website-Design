@@ -21,7 +21,7 @@
       <nav class="nav-list" aria-label="Workspace">
         <button class="nav-item active" data-page="overview" aria-label="Overview" aria-current="page"><span class="nav-icon" aria-hidden="true">⌂</span>Overview</button>
         <button class="nav-item" data-page="inventory" aria-label="Inventory"><span class="nav-icon" aria-hidden="true">▦</span>Inventory<span class="nav-count" id="inventory-count">8</span></button>
-        <button class="nav-item" data-page="spaces" aria-label="Spaces"><span class="nav-icon" aria-hidden="true">▤</span>Spaces</button>
+        <button class="nav-item" data-page="spaces" aria-label="Room calendar"><span class="nav-icon" aria-hidden="true">▤</span>Room calendar</button>
         <button class="nav-item" data-page="requests" aria-label="Requests"><span class="nav-icon" aria-hidden="true">↗</span>Requests<span class="nav-count accent-count" id="pending-count">2</span></button>
         <button class="nav-item" data-page="activity" aria-label="Activity"><span class="nav-icon" aria-hidden="true">◷</span>Activity</button>
       </nav>
@@ -33,7 +33,7 @@
     <main id="main" class="main-area" tabindex="-1">
       <header class="topbar">
         <div class="breadcrumbs"><span>Workspace</span><span aria-hidden="true">/</span><strong id="crumb-current">Overview</strong></div>
-        <div class="topbar-right"><span class="today-label"><span class="live-dot" aria-hidden="true"></span>Warrior workspace</span><button id="new-request-top" class="button button-primary button-small" type="button" hidden><span aria-hidden="true">＋</span> New request</button></div>
+        <div class="topbar-right"><button id="profile-options-top" class="button button-quiet button-small" type="button">Guest preview</button><button id="new-request-top" class="button button-primary button-small" type="button"><span aria-hidden="true">＋</span> New request</button></div>
       </header>
       <div id="page-content" class="page-content" aria-live="polite"></div>
       <footer class="app-footer"><span>Kitline <span aria-hidden="true">·</span> Weber High example workspace</span><span>Independent sample, not an official school service</span></footer>
@@ -41,12 +41,12 @@
   </div>
   <dialog id="request-dialog" class="modal">
     <form id="request-form" class="modal-form">
-      <div class="modal-top"><div><p class="eyebrow">RESOURCE REQUEST</p><h2>Plan something good.</h2><p class="modal-intro">Tell the resource desk what your group needs.</p></div><button class="icon-button" type="button" data-close aria-label="Close dialog">×</button></div>
+      <div class="modal-top"><div><p class="eyebrow">RESOURCE REQUEST</p><h2>Plan something good.</h2><p id="request-intro" class="modal-intro">Tell the resource desk what your group needs.</p></div><button class="icon-button" type="button" data-close aria-label="Close dialog">×</button></div>
       <label class="field-label" for="request-title">What are you planning?<input id="request-title" name="title" maxlength="90" required placeholder="e.g. Winter chess invitational"></label>
       <div class="field-grid"><label class="field-label" for="request-org">Your group<input id="request-org" name="organization" list="org-options" maxlength="60" required placeholder="Choose or enter a group"><datalist id="org-options"></datalist></label><label class="field-label" for="request-date">Needed by<input id="request-date" name="needBy" type="date" required></label></div>
       <div class="field-grid"><label class="field-label" for="request-resource">Resource<select id="request-resource" name="resourceId" required></select></label><label class="field-label" for="request-quantity">How many?<input id="request-quantity" name="quantity" type="number" min="1" max="20" value="1" required></label></div>
       <label class="field-label" for="request-note">Anything the team should know?<textarea id="request-note" name="note" maxlength="240" rows="3" placeholder="Optional details"></textarea></label>
-      <div class="modal-actions"><button class="button button-quiet" type="button" data-close>Cancel</button><button class="button button-primary" type="submit">Send request <span aria-hidden="true">→</span></button></div>
+      <div class="modal-actions"><button class="button button-quiet" type="button" data-close>Cancel</button><button id="request-submit" class="button button-primary" type="submit">Send request <span aria-hidden="true">→</span></button></div>
     </form>
   </dialog>
   <dialog id="resource-dialog" class="modal">
@@ -81,3 +81,4 @@
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 </body>
 </html>
+

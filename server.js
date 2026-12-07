@@ -142,7 +142,7 @@ function createServer({ dataFile = DATA_FILE, readOnly = process.env.NODE_ENV ==
     const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Referrer-Policy', 'no-referrer');
-    res.setHeader('Content-Security-Policy', "default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'");
+    res.setHeader('Content-Security-Policy', "default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data: https://cmsv2-assets.apptegy.net; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'");
     try {
       if (url.pathname.startsWith('/api/')) return await handleApi(req, res, url, dataFile, readOnly);
       if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405); return res.end(); }
@@ -166,3 +166,4 @@ if (require.main === module) {
 }
 
 module.exports = { createServer, readState, writeState, snapshot, available, seed };
+

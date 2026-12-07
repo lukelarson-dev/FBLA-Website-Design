@@ -11,9 +11,9 @@ New commits on the connected branch trigger a Railway deployment. Set NODE_ENV=p
 
 ## Public access and example data
 
-Kitline has no account system or real access roles. The hosted catalog is read-only: visitors can browse sample inventory and workflow records. A demo role switch previews member and coordinator screens but is not authentication or access control. The room calendar uses fictional spaces and holds; a room request is saved only in the visitor's browser storage and is not shared with staff or other visitors, reviewed, or an actual school booking. Club names are drawn from a public school page; stock, locations, requests, and activity are fictional. This is an independent example, not an official Weber High School service. Do not add student contact details or private information.
+Kitline has no account system or real access roles. The hosted catalog is read-only: visitors can browse sample inventory and workflow records. A demo role switch previews member and coordinator screens but is not authentication or access control. New sample resource and room requests are saved only in the visitor's browser storage and are not shared with staff or other visitors, reviewed, or actual school bookings. Club names are drawn from a public school page; stock, locations, requests, activity, and spaces are fictional. The homepage uses the official school's Centennial banner with permission noted for this example. This is an independent example, not an official Weber High School service. Do not add student contact details or private information.
 
-The local resource workflow remains interactive for exploring sample records. Room requests are browser-local both locally and on the hosted example.
+The local resource workflow remains interactive for exploring sample records. Public sample requests stay in the current browser.
 
 ## Costs and account access
 
@@ -23,3 +23,4 @@ No custom domain, paid plan, or purchase was added for this setup. Railway avail
 
 - Railway [quick start](https://docs.railway.com/quick-start) for GitHub-based deployment.
 - Railway [public networking](https://docs.railway.com/networking/public-networking) and [domain guide](https://docs.railway.com/networking/domains/working-with-domains) for generated and custom domains.
+

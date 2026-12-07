@@ -1,11 +1,12 @@
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
-const state = { data: null, page: 'overview', requestFilter: 'all', inventoryFilter: 'All', search: '', calendarMonth: new Date(new Date().getFullYear(), new Date().getMonth(), 1), localBookings: [], role: 'guest' };
+const state = { data: null, page: 'overview', requestFilter: 'all', inventoryFilter: 'All', search: '', calendarMonth: new Date(new Date().getFullYear(), new Date().getMonth(), 1), localBookings: [], localRequests: [], role: 'guest' };
 const content = $('#page-content');
 const dialog = $('#request-dialog');
 const resourceDialog = $('#resource-dialog');
 const bookingDialog = $('#booking-dialog');
 try { state.localBookings = JSON.parse(localStorage.getItem('kitline-demo-room-requests') || '[]'); } catch { state.localBookings = []; }
+try { state.localRequests = JSON.parse(localStorage.getItem('kitline-demo-resource-requests') || '[]'); } catch { state.localRequests = []; }
 try { state.role = localStorage.getItem('kitline-demo-role') || 'guest'; } catch {}
 let toastTimer;
 
@@ -38,6 +39,11 @@ function statusLabel(value) {
 function statusPill(status) { return `<span class="status ${esc(status)}">${esc(statusLabel(status))}</span>`; }
 function localDateKey(date) { return [date.getFullYear(), String(date.getMonth()+1).padStart(2,'0'), String(date.getDate()).padStart(2,'0')].join('-'); }
 function allBookings() { return [...(state.data?.roomReservations || []), ...state.localBookings.filter(item => item.status !== 'Declined (demo)')]; }
+function allRequests() { return [...(state.data?.requests || []), ...state.localRequests.map(item => ({ ...item, localOnly: true }))]; }
+function localAvailability(resource) {
+  const inUse = state.localRequests.filter(item => item.resourceId === resource.id && ['approved','checked_out'].includes(item.status)).reduce((sum,item)=>sum+item.quantity,0);
+  return Math.max(0, resource.available - inUse);
+}
 
 async function api(url, options = {}) {
   const response = await fetch(url, { ...options, headers: { ...(options.body ? { 'Content-Type': 'application/json' } : {}), ...options.headers } });
@@ -73,21 +79,25 @@ function activityMarkup(item) {
 }
 function statsMarkup() {
   const stats = state.data.stats;
+  const requests = allRequests();
+  const availableUnits = state.data.resources.reduce((sum,item)=>sum+localAvailability(item),0);
+  const pending = requests.filter(item=>item.status==='pending').length;
+  const checkedOut = requests.filter(item=>item.status==='checked_out').length;
   return `<section class="stats-grid" aria-label="Resource desk summary">
-    <article class="stat-card"><div class="stat-head"><span>Available units</span><span class="stat-icon green" aria-hidden="true">▦</span></div><div class="stat-value"><strong>${stats.availableUnits}</strong><span>ready to share</span></div><div class="stat-foot"><em>Across ${state.data.resources.length} items</em> in the catalog</div></article>
-    <article class="stat-card"><div class="stat-head"><span>Needs a decision</span><span class="stat-icon orange" aria-hidden="true">◷</span></div><div class="stat-value"><strong>${stats.pending}</strong><span>requests</span></div><div class="stat-foot">A quick review keeps plans moving</div></article>
-    <article class="stat-card"><div class="stat-head"><span>Out with groups</span><span class="stat-icon blue" aria-hidden="true">↗</span></div><div class="stat-value"><strong>${stats.checkedOut}</strong><span>checkouts</span></div><div class="stat-foot">Track returns in one place</div></article>
+    <article class="stat-card"><div class="stat-head"><span>Available units</span><span class="stat-icon green" aria-hidden="true">▦</span></div><div class="stat-value"><strong>${availableUnits}</strong><span>ready to share</span></div><div class="stat-foot"><em>Across ${state.data.resources.length} items</em> in the catalog</div></article>
+    <article class="stat-card"><div class="stat-head"><span>Needs a decision</span><span class="stat-icon orange" aria-hidden="true">◷</span></div><div class="stat-value"><strong>${pending}</strong><span>requests</span></div><div class="stat-foot">A quick review keeps plans moving</div></article>
+    <article class="stat-card"><div class="stat-head"><span>Out with groups</span><span class="stat-icon blue" aria-hidden="true">↗</span></div><div class="stat-value"><strong>${checkedOut}</strong><span>checkouts</span></div><div class="stat-foot">Track returns in one place</div></article>
     <article class="stat-card"><div class="stat-head"><span>Groups in this view</span><span class="stat-icon purple" aria-hidden="true">♧</span></div><div class="stat-value"><strong>${stats.organizations}</strong><span>organizations</span></div><div class="stat-foot">A sample of Weber High organizations</div></article>
   </section>`;
 }
 function overview() {
-  const pending = state.data.requests.filter(item => item.status === 'pending').slice(0, 4);
+  const pending = allRequests().filter(item => item.status === 'pending').slice(0, 4);
   const activity = state.data.events.slice(0, 4);
   const now = new Date();
   const greeting = now.getHours() < 12 ? 'Good morning' : now.getHours() < 18 ? 'Good afternoon' : 'Good evening';
   const dateLabel = new Intl.DateTimeFormat('en-US', { weekday: 'long', month: 'long', day: 'numeric' }).format(now).toUpperCase();
   return `<div class="welcome-row"><div><p class="eyebrow">${dateLabel} <span aria-hidden="true">·</span> RESOURCE DESK</p><h1>${greeting}, Warriors<span>.</span></h1><p>Here's what's happening across the Warrior community.</p></div><span class="date-chip"><strong>${state.data.organizations.length}</strong> groups in this sample</span></div>
-    <section class="hero"><div class="hero-copy"><p class="hero-kicker"><span></span> Weber Warriors, working together.</p><h2>Make every Warrior event easier to pull together.</h2><p>One shared catalog for club nights, service projects, and school events.</p></div><div class="hero-art" aria-hidden="true"><div class="art-back"></div><div class="art-card"><div class="art-chip">↗</div><div class="art-title">A good idea, in motion</div><div class="art-line"></div><div class="art-line short"></div><div class="art-check">✓</div></div></div></section>
+    <section class="hero"><div class="hero-copy"><p class="hero-kicker"><span></span> Weber Warriors, working together.</p><h2>Make every Warrior event easier to pull together.</h2><p>One shared catalog for club nights, service projects, and school events.</p><div class="hero-actions"><button class="button button-primary button-small" data-nav="spaces" type="button">Explore room calendar →</button><button class="hero-link" data-nav="inventory" type="button">Browse shared gear</button></div></div><div class="hero-art"><img src="https://cmsv2-assets.apptegy.net/uploads/25033/file/6099017/3f3a4d17-5d6e-4411-9726-4fdcb5028965.jpeg" alt="Weber High School Centennial Celebration banner, 1927–2027"><span>Celebrating 100 years of Warrior pride</span></div></section>
     ${statsMarkup()}
     <div class="dashboard-grid"><section class="panel"><div class="panel-head"><div><h2 class="panel-title">A few things to review</h2><p class="panel-subtitle">Requests from Warrior clubs and groups</p></div><button class="text-button" data-nav="requests">View all →</button></div><div class="request-list">${pending.length ? pending.map(item => requestRow(item, true)).join('') : '<div class="empty-state">You’re all caught up. Nice work.</div>'}</div></section>
     <section class="panel"><div class="panel-head"><div><h2 class="panel-title">Recent activity</h2><p class="panel-subtitle">A shared view of what moved</p></div><button class="text-button" data-nav="activity">See activity →</button></div><div class="activity-list">${activity.length ? activity.map(activityMarkup).join('') : '<div class="empty-state">New activity will show up here.</div>'}</div></section></div>`;
@@ -97,16 +107,24 @@ function pageHeading(kicker, title, description, button = '') {
 }
 function inventoryPage() {
   const categories = ['All', ...new Set(state.data.resources.map(item => item.category))];
-  const items = state.data.resources.filter(item => {
+  const items = state.data.resources.map(item => ({...item, available: localAvailability(item)})).filter(item => {
     const query = state.search.toLowerCase();
     return (state.inventoryFilter === 'All' || item.category === state.inventoryFilter) && `${item.name} ${item.category} ${item.location}`.toLowerCase().includes(query);
   });
-  return `${pageHeading('SHARED CATALOG', 'Inventory', 'A clear view of what’s ready, reserved, and out with a group.', state.data.readOnly ? '' : '<button class="button button-primary" data-open-resource type="button">＋ Add resource</button>')}
+  return `${pageHeading('SHARED CATALOG', 'Inventory', 'A clear view of what’s ready, reserved, and out with a group.', '<button class="button button-primary" data-open-request type="button">＋ Request an item</button>')}
     <div class="toolbar"><label class="search-box"><span aria-hidden="true">⌕</span><input id="inventory-search" type="search" value="${esc(state.search)}" placeholder="Search resources…" aria-label="Search resources"></label><label class="select-wrap"><span class="sr-only">Filter by category</span><select class="select-control" id="category-filter">${categories.map(category => `<option ${category === state.inventoryFilter ? 'selected' : ''}>${esc(category)}</option>`).join('')}</select></label><span class="tiny-date">${items.length} item${items.length === 1 ? '' : 's'}</span></div>
-    <section class="resource-grid" aria-label="Resource catalog">${items.length ? items.map(item => `<article class="resource-card"><div class="resource-top"><span class="resource-icon" aria-hidden="true">${iconFor(item.category)}</span><span class="${item.available ? 'resource-available' : 'resource-unavailable'}">${item.available ? `${item.available} available` : 'Fully booked'}</span></div><h3>${esc(item.name)}</h3><span class="resource-category">${esc(item.category)}</span><div class="resource-meta"><span>${item.total} total · ${item.checkedOut} out</span><span>${esc(item.location)}</span></div></article>`).join('') : '<div class="panel empty-state">No resources match that search.</div>'}</section>`;
+    <section class="resource-grid" aria-label="Resource catalog">${items.length ? items.map(item => { const localOut=state.localRequests.filter(request=>request.resourceId===item.id&&request.status==='checked_out').reduce((sum,request)=>sum+request.quantity,0); return `<article class="resource-card"><div class="resource-top"><span class="resource-icon" aria-hidden="true">${iconFor(item.category)}</span><span class="${item.available ? 'resource-available' : 'resource-unavailable'}">${item.available ? `${item.available} available` : 'Fully booked'}</span></div><h3>${esc(item.name)}</h3><span class="resource-category">${esc(item.category)}</span><div class="resource-meta"><span>${item.total} total · ${item.checkedOut+localOut} out</span><span>${esc(item.location)}</span></div></article>`; }).join('') : '<div class="panel empty-state">No resources match that search.</div>'}</section>`;
 }
 function actionsFor(item) {
-  if (state.data.readOnly) return '<span class="tiny-date">View only</span>';
+  if (item.localOnly) {
+    if (state.role !== 'coordinator') return '<span class="tiny-date">Your sample request</span>';
+    const button = (action,label,danger='') => `<button class="action-button ${danger}" data-action="${action}" data-id="${esc(item.id)}" data-local="true">${label}</button>`;
+    if (item.status === 'pending') return `<div class="action-group">${button('approve','Approve')}${button('decline','Decline','danger')}</div>`;
+    if (item.status === 'approved') return `<div class="action-group">${button('checkout','Check out')}${button('decline','Cancel','danger')}</div>`;
+    if (item.status === 'checked_out') return `<div class="action-group">${button('return','Mark returned')}</div>`;
+    return '<span class="tiny-date">Complete</span>';
+  }
+  if (state.data.readOnly) return '<span class="tiny-date">Sample record</span>';
   const buttons = [];
   if (item.status === 'pending') buttons.push(`<button class="action-button" data-action="approve" data-id="${esc(item.id)}">Approve</button>`, `<button class="action-button danger" data-action="decline" data-id="${esc(item.id)}">Decline</button>`);
   if (item.status === 'approved') buttons.push(`<button class="action-button" data-action="checkout" data-id="${esc(item.id)}">Check out</button>`, `<button class="action-button danger" data-action="decline" data-id="${esc(item.id)}">Cancel</button>`);
@@ -118,9 +136,10 @@ function requestTable(item) {
 }
 function requestsPage() {
   const filters = ['all', 'pending', 'approved', 'checked_out', 'returned', 'declined'];
-  const requests = state.data.requests.filter(item => state.requestFilter === 'all' || item.status === state.requestFilter);
-  return `${pageHeading('THE REQUEST QUEUE', 'Requests', 'Approve the plan, then keep the handoff and return easy to follow.', state.data.readOnly ? '' : '<button class="button button-primary" data-open-request type="button">＋ New request</button>')}
-    <div class="toolbar"><div class="filter-tabs" role="group" aria-label="Filter requests by status">${filters.map(filter => `<button class="filter-tab ${state.requestFilter === filter ? 'active' : ''}" data-filter="${filter}">${filter === 'all' ? 'All requests' : esc(statusLabel(filter))}${filter === 'pending' ? ` (${state.data.stats.pending})` : ''}</button>`).join('')}</div></div>
+  const requests = allRequests().filter(item => state.requestFilter === 'all' || item.status === state.requestFilter);
+  const pendingCount = allRequests().filter(item=>item.status==='pending').length;
+  return `${pageHeading('THE REQUEST QUEUE', 'Requests', 'Follow each request from review through return.', '<button class="button button-primary" data-open-request type="button">＋ New request</button>')}
+    <div class="toolbar"><div class="filter-tabs" role="group" aria-label="Filter requests by status">${filters.map(filter => `<button class="filter-tab ${state.requestFilter === filter ? 'active' : ''}" data-filter="${filter}">${filter === 'all' ? 'All requests' : esc(statusLabel(filter))}${filter === 'pending' ? ` (${pendingCount})` : ''}</button>`).join('')}</div></div>
     <div class="table-wrap"><table class="data-table"><thead><tr><th scope="col">Plan & group</th><th scope="col">Resource</th><th scope="col">Qty</th><th scope="col">Need by</th><th scope="col">Status</th><th scope="col">Next step</th></tr></thead><tbody>${requests.length ? requests.map(requestTable).join('') : '<tr><td colspan="6" class="empty-state">No requests in this view.</td></tr>'}</tbody></table></div>`;
 }
 function activityPage() {
@@ -153,13 +172,17 @@ function render() {
     if (active) item.setAttribute('aria-current', 'page'); else item.removeAttribute('aria-current');
   });
   $('#inventory-count').textContent = state.data.resources.length;
-  $('#pending-count').textContent = state.data.stats.pending;
+  $('#pending-count').textContent = allRequests().filter(item=>item.status==='pending').length;
   const roleLabels = { guest: ['GU','Guest visitor','Explore sample workspace'], member: ['CM','Club member','Demo access · no real account'], coordinator: ['SC','Staff coordinator','Demo review · this browser only'] };
   const role = roleLabels[state.role] || roleLabels.guest;
   $('#profile-avatar').textContent = role[0]; $('#profile-name').textContent = role[1]; $('#profile-role').textContent = role[2];
-  $('#new-request-top').hidden = state.data.readOnly;
+  $('#profile-options-top').textContent = role[1];
+  $('#profile-options-top').setAttribute('aria-label', `Demo access: ${role[1]}. Change preview role`);
+  $('#new-request-top').hidden = false;
+  $('#request-intro').textContent = state.data.readOnly ? 'This example request is saved only in this browser.' : 'Tell the resource desk what your group needs.';
+  $('#request-submit').innerHTML = state.data.readOnly ? 'Save sample request <span aria-hidden="true">→</span>' : 'Send request <span aria-hidden="true">→</span>';
   content.innerHTML = ({ overview, inventory: inventoryPage, spaces: spacesPage, requests: requestsPage, activity: activityPage })[state.page]();
-  if (state.data.readOnly) content.insertAdjacentHTML('afterbegin', '<div class="readonly-note" role="note"><span aria-hidden="true">◉</span> Example workspace · sample inventory and activity. Space requests are saved only in this browser.</div>');
+  if (state.data.readOnly) content.insertAdjacentHTML('afterbegin', '<div class="readonly-note" role="note"><span aria-hidden="true">◉</span> Example workspace · sample inventory and activity. Requests are saved only in this browser.</div>');
   const search = $('#inventory-search');
   if (search) search.addEventListener('input', () => { state.search = search.value; const cursor = search.selectionStart; render(); $('#inventory-search').focus(); $('#inventory-search').setSelectionRange(cursor, cursor); });
   $('#category-filter')?.addEventListener('change', event => { state.inventoryFilter = event.target.value; render(); });
@@ -176,17 +199,18 @@ function openBooking(roomId = '') {
   if (typeof bookingDialog.showModal === 'function') bookingDialog.showModal(); else showToast('Room requests need a modern browser.');
 }
 function openRequest() {
-  if (state.data.readOnly) return showToast('This workspace is currently view only.');
   const form = $('#request-form');
   form.reset();
   const today = new Date();
+  $('#request-intro').textContent = state.data.readOnly ? 'This example request is saved only in this browser.' : 'Tell the resource desk what your group needs.';
+  $('#request-submit').innerHTML = state.data.readOnly ? 'Save sample request <span aria-hidden="true">→</span>' : 'Send request <span aria-hidden="true">→</span>';
   const yyyy = today.getFullYear();
   const mm = String(today.getMonth() + 1).padStart(2, '0');
   const dd = String(today.getDate()).padStart(2, '0');
   $('#request-date').min = `${yyyy}-${mm}-${dd}`;
   $('#request-date').value = `${yyyy}-${mm}-${dd}`;
   $('#org-options').innerHTML = state.data.organizations.map(name => `<option value="${esc(name)}"></option>`).join('');
-  const available = state.data.resources.filter(item => item.available > 0);
+  const available = state.data.resources.map(item=>({...item,available:localAvailability(item)})).filter(item => item.available > 0);
   $('#request-resource').innerHTML = available.map(item => `<option value="${esc(item.id)}">${esc(item.name)} · ${item.available} available</option>`).join('');
   if (!available.length) { showToast('There are no available resources to request right now.'); return; }
   dialog.showModal();
@@ -207,6 +231,7 @@ document.addEventListener('click', async event => {
   const book = event.target.closest('[data-book-room]'); if (book) { openBooking(book.dataset.bookRoom); return; }
   const monthButton = event.target.closest('[data-month]'); if (monthButton) { if(monthButton.dataset.month==='today') state.calendarMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1); else state.calendarMonth=new Date(state.calendarMonth.getFullYear(),state.calendarMonth.getMonth()+(monthButton.dataset.month==='next'?1:-1),1); render(); return; }
   if (event.target.closest('#profile-options')) { $('#access-dialog').showModal(); return; }
+  if (event.target.closest('#profile-options-top')) { $('#access-dialog').showModal(); return; }
   if (event.target.closest('[data-close-access]')) { $('#access-dialog').close(); return; }
   const roleOption = event.target.closest('[data-role]');
   if (roleOption) { state.role=roleOption.dataset.role; try { localStorage.setItem('kitline-demo-role',state.role); } catch {} $('#access-dialog').close(); render(); showToast(`Demo view switched to ${roleOption.textContent.trim()}.`); return; }
@@ -224,6 +249,19 @@ document.addEventListener('click', async event => {
   const action = event.target.closest('[data-action]');
   if (action) {
     action.disabled = true;
+    if (action.dataset.local === 'true') {
+      const item=state.localRequests.find(request=>request.id===action.dataset.id);
+      if (!item) { showToast('That sample request could not be found.'); return; }
+      if (action.dataset.action==='approve') {
+        const resource=state.data.resources.find(entry=>entry.id===item.resourceId);
+        if (!resource || localAvailability(resource)<item.quantity) { showToast('Not enough sample units are available.'); action.disabled=false; return; }
+      }
+      item.status=({approve:'approved',decline:'declined',checkout:'checked_out',return:'returned'})[action.dataset.action]||item.status;
+      try { localStorage.setItem('kitline-demo-resource-requests',JSON.stringify(state.localRequests)); }
+      catch { showToast('This browser could not save the sample request.'); action.disabled=false; return; }
+      render(); showToast(({approve:'Sample request approved.',decline:'Sample request declined.',checkout:'Sample checkout recorded.',return:'Sample return recorded.'})[action.dataset.action]||'Sample request updated.');
+      return;
+    }
     try { state.data = await api(`/api/requests/${encodeURIComponent(action.dataset.id)}`, { method: 'PATCH', body: JSON.stringify({ action: action.dataset.action }) }); render(); showToast(({ approve: 'Request approved and units reserved.', decline: 'Request declined.', checkout: 'Checkout recorded.', return: 'Return recorded. Thanks for sharing.' })[action.dataset.action]); }
     catch (error) { showToast(error.message); action.disabled = false; }
   }
@@ -236,11 +274,18 @@ $('#request-form').addEventListener('submit', async event => {
   const form = new FormData(event.currentTarget);
   const payload = Object.fromEntries(form.entries());
   try {
-    const result = await api('/api/requests', { method: 'POST', body: JSON.stringify(payload) });
-    state.data = result.snapshot;
+    if (state.data.readOnly) {
+      const demoRequest={...payload,quantity:Number(payload.quantity),id:`local-request-${Date.now()}`,status:'pending',createdAt:new Date().toISOString()};
+      state.localRequests.unshift(demoRequest);
+      try { localStorage.setItem('kitline-demo-resource-requests',JSON.stringify(state.localRequests)); }
+      catch { state.localRequests.shift(); throw new Error('This browser could not save the sample request.'); }
+    } else {
+      const result = await api('/api/requests', { method: 'POST', body: JSON.stringify(payload) });
+      state.data = result.snapshot;
+    }
     dialog.close();
     state.page = 'requests'; state.requestFilter = 'all'; render();
-    showToast('Request sent to the resource desk.');
+    showToast(state.data.readOnly?'Sample request saved in this browser.':'Request sent to the resource desk.');
   } catch (error) { showToast(error.message); }
   finally { submit.disabled = false; }
 });
@@ -264,7 +309,7 @@ $('#booking-form').addEventListener('submit', event => {
   const overlaps = allBookings().some(item => item.roomId===form.roomId && item.date===form.date && form.start < item.end && form.end > item.start);
   if (overlaps) return showToast('That sample space already has a hold at that time.');
   const room = state.data.rooms.find(item=>item.id===form.roomId);
-  const booking = { ...form, id: `local-${Date.now()}`, status: 'Sample request' };
+  const booking = { ...form, id: `local-${Date.now()}`, status: 'Pending review' };
   state.localBookings.unshift(booking);
   try { localStorage.setItem('kitline-demo-room-requests', JSON.stringify(state.localBookings)); } catch { showToast('This browser could not save the sample request.'); return; }
   bookingDialog.close(); render(); showToast(`Sample request saved for ${room?.name || 'the space'} on this device.`);
@@ -274,3 +319,4 @@ $('#resource-dialog').addEventListener('click', event => { if (event.target === 
 $('#booking-dialog').addEventListener('click', event => { if (event.target === bookingDialog) bookingDialog.close(); });
 $('#access-dialog').addEventListener('click', event => { if (event.target === $('#access-dialog')) $('#access-dialog').close(); });
 loadSnapshot();
+
