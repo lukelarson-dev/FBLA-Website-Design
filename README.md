@@ -48,7 +48,7 @@ npm test
 | `PROJECT-GUIDE.md` | Feature tour and walkthrough |
 | `DEPLOYMENT.md` | Hosting setup and operating notes |
 
-The interface uses no website template, external images, or remote fonts. See [SOURCES.md](SOURCES.md) for accessibility references and attributions.
+The interface is original and uses no website template or remote fonts. Its homepage uses one credited Weber High Centennial banner. See [SOURCES.md](SOURCES.md) for attributions and accessibility references.
 
 ## API overview
 

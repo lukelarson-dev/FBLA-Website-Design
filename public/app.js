@@ -86,7 +86,7 @@ function statsMarkup() {
   return `<section class="stats-grid" aria-label="Resource desk summary">
     <article class="stat-card"><div class="stat-head"><span>Available equipment</span><span class="stat-icon green" aria-hidden="true">▦</span></div><div class="stat-value"><strong>${availableUnits}</strong><span>units ready</span></div><div class="stat-foot">Across ${state.data.resources.length} catalog items</div></article>
     <article class="stat-card"><div class="stat-head"><span>Pending requests</span><span class="stat-icon orange" aria-hidden="true">◷</span></div><div class="stat-value"><strong>${pending}</strong><span>need review</span></div><div class="stat-foot">Sample equipment requests</div></article>
-    <article class="stat-card"><div class="stat-head"><span>Checked out</span><span class="stat-icon blue" aria-hidden="true">↗</span></div><div class="stat-value"><strong>${checkedOut}</strong><span>units in use</span></div><div class="stat-foot">Record a return in Requests</div></article>
+    <article class="stat-card"><div class="stat-head"><span>Checked out</span><span class="stat-icon blue" aria-hidden="true">↗</span></div><div class="stat-value"><strong>${checkedOut}</strong><span>${checkedOut === 1 ? 'unit in use' : 'units in use'}</span></div><div class="stat-foot">Record a return in Requests</div></article>
     <article class="stat-card"><div class="stat-head"><span>Clubs & groups</span><span class="stat-icon purple" aria-hidden="true">♧</span></div><div class="stat-value"><strong>${stats.organizations}</strong><span>in this demo</span></div><div class="stat-foot">Example Weber High organizations</div></article>
   </section>`;
 }
@@ -96,7 +96,7 @@ function overview() {
   const now = new Date();
   const dateLabel = new Intl.DateTimeFormat('en-US', { weekday: 'long', month: 'long', day: 'numeric' }).format(now).toUpperCase();
   return `<div class="welcome-row"><div><p class="eyebrow">${dateLabel} <span aria-hidden="true">·</span> WEBER HIGH RESOURCE DESK</p><h1>Equipment and spaces for Weber clubs.</h1><p>Browse shared gear, track requests, and plan a place to meet.</p></div><span class="date-chip"><strong>${state.data.organizations.length}</strong> example groups</span></div>
-    <section class="hero"><div class="hero-copy"><p class="hero-kicker"><span></span> Shared equipment · meeting spaces</p><h2>Find what your club needs.</h2><p>Check equipment availability or send a request for a meeting space.</p><div class="hero-actions"><button class="button button-primary button-small" data-nav="spaces" type="button">View room calendar</button><button class="hero-link" data-nav="inventory" type="button">Browse equipment</button></div></div><div class="hero-art"><img src="https://cmsv2-assets.apptegy.net/uploads/25033/file/6099017/3f3a4d17-5d6e-4411-9726-4fdcb5028965.jpeg" alt="Weber High School Centennial Celebration banner, 1927–2027"><span>Weber High · 1927–2027</span></div></section>
+    <section class="hero"><div class="hero-copy"><p class="hero-kicker"><span></span> Shared equipment · meeting spaces</p><h2>Find what your club needs.</h2><p>Check equipment availability or send a request for a meeting space.</p><div class="hero-actions"><button class="button button-primary button-small" data-nav="spaces" type="button">View room calendar</button><button class="hero-link" data-nav="inventory" type="button">Browse equipment</button></div></div><div class="hero-art"><img src="https://cmsv2-assets.apptegy.net/uploads/25033/file/6099017/3f3a4d17-5d6e-4411-9726-4fdcb5028965.jpeg" alt="Weber High School Centennial Celebration banner, 1927–2027"></div></section>
     ${statsMarkup()}
     <div class="dashboard-grid"><section class="panel"><div class="panel-head"><div><h2 class="panel-title">Requests to review</h2><p class="panel-subtitle">Pending equipment requests</p></div><button class="text-button" data-nav="requests">All requests</button></div><div class="request-list">${pending.length ? pending.map(item => requestRow(item, true)).join('') : '<div class="empty-state">No equipment requests need review.</div>'}</div></section>
     <section class="panel"><div class="panel-head"><div><h2 class="panel-title">Recent handoffs</h2><p class="panel-subtitle">Approvals, checkouts, and returns</p></div><button class="text-button" data-nav="activity">Full activity</button></div><div class="activity-list">${activity.length ? activity.map(activityMarkup).join('') : '<div class="empty-state">No equipment activity yet.</div>'}</div></section></div>`;
@@ -165,7 +165,7 @@ function spacesPage() {
 }
 function render() {
   if (!state.data) return;
-  const names = { overview: 'Overview', inventory: 'Inventory', spaces: 'Spaces', requests: 'Requests', activity: 'Activity' };
+  const names = { overview: 'Overview', inventory: 'Inventory', spaces: 'Room calendar', requests: 'Requests', activity: 'Activity' };
   $('#crumb-current').textContent = names[state.page];
   $$('.nav-item').forEach(item => {
     const active = item.dataset.page === state.page;
