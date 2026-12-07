@@ -1,0 +1,12 @@
+{
+  "name": "kitline-campus-resource-desk",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Offline-first teaching demo for a campus shared-resource desk",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test"
+  },
+  "engines": { "node": ">=20" }
+}
+
