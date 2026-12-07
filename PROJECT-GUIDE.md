@@ -2,7 +2,7 @@
 
 ## What Kitline does
 
-Campus organizations often share the same limited equipment. Kitline gives the person coordinating that equipment one place to manage the catalog and track each group's requests from decision to return.
+This independent example presents a shared resource desk for Weber High School clubs and groups. The organization names come from its public student organizations page; all catalog stock, people, requests, and activity are fictional.
 
 ## Feature tour
 
@@ -24,5 +24,5 @@ To see a complete workflow, add a request, approve it, check it out, then record
 
 ## Design notes
 
-The interface uses a calm green palette, clear status colors, original CSS-based artwork, responsive layouts, semantic headings, labeled fields, a skip link, visible keyboard focus, and a native modal dialog. The accessibility references are listed in [SOURCES.md](SOURCES.md). The interface has not had an independent accessibility audit.
+The interface uses Weber High-inspired red and black accents, clear status colors, original CSS-based artwork, responsive layouts, semantic headings, labeled fields, a skip link, visible keyboard focus, and a native modal dialog. The accessibility references are listed in [SOURCES.md](SOURCES.md). The interface has not had an independent accessibility audit.
 

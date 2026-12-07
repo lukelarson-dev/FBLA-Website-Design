@@ -1,8 +1,8 @@
-# Kitline — campus resource desk
+# Kitline — Weber High resource desk
 
-Kitline helps campus groups coordinate shared equipment. The resource desk can maintain an inventory, review requests, reserve quantities, record checkouts and returns, and see a shared activity history.
+Kitline is a campus resource desk example inspired by Weber High School. It gives Warrior clubs and groups a shared catalog, request queue, checkout flow, and activity history.
 
-This project includes fictional campus names and sample inventory so it can be explored without connecting to a real organization.
+This is an independent example project, not an official Weber High School service. Public Weber High organization names inform the sample group list; every resource, request, and activity record is fictional.
 
 ## Run locally
 
@@ -38,6 +38,7 @@ npm test
 | `public/index.html` | Page structure and labeled forms |
 | `public/styles.css` | Original responsive interface styles |
 | `public/app.js` | Page rendering and API interactions |
+| sample-data.json | Fictional example inventory and activity used to seed local data |
 | `data/state.json` | Local JSON data store, generated on first launch |
 | `test/server.test.js` | API lifecycle, validation, static files, and read-only checks |
 | `PROJECT-GUIDE.md` | Feature tour and walkthrough |

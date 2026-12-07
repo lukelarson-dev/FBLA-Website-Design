@@ -64,7 +64,7 @@ test('the app shell and local assets are served', async () => {
   assert.equal(page.status, 200);
   assert.match(page.headers.get('content-type'), /text\/html/);
   const html = await page.text();
-  assert.match(html, /Kitline — Campus resource desk/);
+  assert.match(html, /Kitline — Weber High resource desk/);
   assert.doesNotMatch(html, /TRAINING DEMO|Reset demo/);
   const css = await fetch(`${origin}/styles.css`);
   assert.equal(css.status, 200);

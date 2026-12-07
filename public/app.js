@@ -45,7 +45,7 @@ async function loadSnapshot() {
     state.data = await api('/api/snapshot');
     render();
   } catch (error) {
-    content.innerHTML = `<section class="panel empty-state"><strong>Kitline could not load.</strong><p>${esc(error.message)} Check that the local demo server is running.</p></section>`;
+    content.innerHTML = `<section class="panel empty-state"><strong>The resource desk could not load.</strong><p>${esc(error.message)} Check the local server connection.</p></section>`;
   }
 }
 function showToast(message) {
@@ -72,7 +72,7 @@ function statsMarkup() {
     <article class="stat-card"><div class="stat-head"><span>Available units</span><span class="stat-icon green" aria-hidden="true">▦</span></div><div class="stat-value"><strong>${stats.availableUnits}</strong><span>ready to share</span></div><div class="stat-foot"><em>Across ${state.data.resources.length} items</em> in the catalog</div></article>
     <article class="stat-card"><div class="stat-head"><span>Needs a decision</span><span class="stat-icon orange" aria-hidden="true">◷</span></div><div class="stat-value"><strong>${stats.pending}</strong><span>requests</span></div><div class="stat-foot">A quick review keeps plans moving</div></article>
     <article class="stat-card"><div class="stat-head"><span>Out with groups</span><span class="stat-icon blue" aria-hidden="true">↗</span></div><div class="stat-value"><strong>${stats.checkedOut}</strong><span>checkouts</span></div><div class="stat-foot">Track returns in one place</div></article>
-    <article class="stat-card"><div class="stat-head"><span>Groups sharing</span><span class="stat-icon purple" aria-hidden="true">♧</span></div><div class="stat-value"><strong>${stats.organizations}</strong><span>organizations</span></div><div class="stat-foot">More sharing, less duplicate buying</div></article>
+    <article class="stat-card"><div class="stat-head"><span>Groups in this view</span><span class="stat-icon purple" aria-hidden="true">♧</span></div><div class="stat-value"><strong>${stats.organizations}</strong><span>organizations</span></div><div class="stat-foot">A sample of Weber High organizations</div></article>
   </section>`;
 }
 function overview() {
@@ -81,10 +81,10 @@ function overview() {
   const now = new Date();
   const greeting = now.getHours() < 12 ? 'Good morning' : now.getHours() < 18 ? 'Good afternoon' : 'Good evening';
   const dateLabel = new Intl.DateTimeFormat('en-US', { weekday: 'long', month: 'long', day: 'numeric' }).format(now).toUpperCase();
-  return `<div class="welcome-row"><div><p class="eyebrow">${dateLabel} <span aria-hidden="true">·</span> RESOURCE DESK</p><h1>${greeting}, Jordan<span>.</span></h1><p>Here's what's happening across your campus community.</p></div><span class="date-chip"><strong>${state.data.organizations.length}</strong> groups connected</span></div>
-    <section class="hero"><div class="hero-copy"><p class="hero-kicker"><span></span> Shared resources. Bigger ideas.</p><h2>Make room for what your campus can do together.</h2><p>Find what you need. Share what you have. Keep every group moving.</p></div><div class="hero-art" aria-hidden="true"><div class="art-back"></div><div class="art-card"><div class="art-chip">↗</div><div class="art-title">A good idea, in motion</div><div class="art-line"></div><div class="art-line short"></div><div class="art-check">✓</div></div></div></section>
+  return `<div class="welcome-row"><div><p class="eyebrow">${dateLabel} <span aria-hidden="true">·</span> RESOURCE DESK</p><h1>${greeting}, Warriors<span>.</span></h1><p>Here's what's happening across the Warrior community.</p></div><span class="date-chip"><strong>${state.data.organizations.length}</strong> groups in this sample</span></div>
+    <section class="hero"><div class="hero-copy"><p class="hero-kicker"><span></span> Weber Warriors, working together.</p><h2>Make every Warrior event easier to pull together.</h2><p>One shared catalog for club nights, service projects, and school events.</p></div><div class="hero-art" aria-hidden="true"><div class="art-back"></div><div class="art-card"><div class="art-chip">↗</div><div class="art-title">A good idea, in motion</div><div class="art-line"></div><div class="art-line short"></div><div class="art-check">✓</div></div></div></section>
     ${statsMarkup()}
-    <div class="dashboard-grid"><section class="panel"><div class="panel-head"><div><h2 class="panel-title">A few things to review</h2><p class="panel-subtitle">Requests from your campus groups</p></div><button class="text-button" data-nav="requests">View all →</button></div><div class="request-list">${pending.length ? pending.map(item => requestRow(item, true)).join('') : '<div class="empty-state">You’re all caught up. Nice work.</div>'}</div></section>
+    <div class="dashboard-grid"><section class="panel"><div class="panel-head"><div><h2 class="panel-title">A few things to review</h2><p class="panel-subtitle">Requests from Warrior clubs and groups</p></div><button class="text-button" data-nav="requests">View all →</button></div><div class="request-list">${pending.length ? pending.map(item => requestRow(item, true)).join('') : '<div class="empty-state">You’re all caught up. Nice work.</div>'}</div></section>
     <section class="panel"><div class="panel-head"><div><h2 class="panel-title">Recent activity</h2><p class="panel-subtitle">A shared view of what moved</p></div><button class="text-button" data-nav="activity">See activity →</button></div><div class="activity-list">${activity.length ? activity.map(activityMarkup).join('') : '<div class="empty-state">New activity will show up here.</div>'}</div></section></div>`;
 }
 function pageHeading(kicker, title, description, button = '') {
@@ -135,7 +135,7 @@ function render() {
   $('#pending-count').textContent = state.data.stats.pending;
   $('#new-request-top').hidden = state.data.readOnly;
   content.innerHTML = ({ overview, inventory: inventoryPage, requests: requestsPage, activity: activityPage })[state.page]();
-  if (state.data.readOnly) content.insertAdjacentHTML('afterbegin', '<div class="readonly-note" role="note"><span aria-hidden="true">◉</span> You’re viewing the campus catalog. Updates are disabled in this workspace.</div>');
+  if (state.data.readOnly) content.insertAdjacentHTML('afterbegin', '<div class="readonly-note" role="note"><span aria-hidden="true">◉</span> Example workspace · sample inventory and activity · updates disabled.</div>');
   const search = $('#inventory-search');
   if (search) search.addEventListener('input', () => { state.search = search.value; const cursor = search.selectionStart; render(); $('#inventory-search').focus(); $('#inventory-search').setSelectionRange(cursor, cursor); });
   $('#category-filter')?.addEventListener('change', event => { state.inventoryFilter = event.target.value; render(); });

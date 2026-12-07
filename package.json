@@ -2,7 +2,7 @@
   "name": "kitline-campus-resource-desk",
   "version": "1.0.0",
   "private": true,
-  "description": "Offline-first teaching demo for a campus shared-resource desk",
+  "description": "Sample campus resource desk inspired by Weber High School",
   "scripts": {
     "start": "node server.js",
     "test": "node --test"

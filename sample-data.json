@@ -1,0 +1,182 @@
+{
+  "resources": [
+    {
+      "id": "r-01",
+      "name": "Podcast field kit",
+      "category": "Audio",
+      "icon": "mic",
+      "total": 3,
+      "reserved": 0,
+      "checkedOut": 0,
+      "location": "Media room · cabinet 1",
+      "condition": "Excellent"
+    },
+    {
+      "id": "r-02",
+      "name": "Pop-up canopy",
+      "category": "Event gear",
+      "icon": "tent",
+      "total": 4,
+      "reserved": 2,
+      "checkedOut": 0,
+      "location": "Activities storage · A2",
+      "condition": "Good"
+    },
+    {
+      "id": "r-03",
+      "name": "Mirrorless camera",
+      "category": "Media",
+      "icon": "camera",
+      "total": 2,
+      "reserved": 0,
+      "checkedOut": 1,
+      "location": "Media room",
+      "condition": "Excellent"
+    },
+    {
+      "id": "r-04",
+      "name": "Folding table set",
+      "category": "Event gear",
+      "icon": "table",
+      "total": 8,
+      "reserved": 0,
+      "checkedOut": 0,
+      "location": "Main storage · rack 1",
+      "condition": "Good"
+    },
+    {
+      "id": "r-05",
+      "name": "Button maker",
+      "category": "Creative",
+      "icon": "spark",
+      "total": 2,
+      "reserved": 0,
+      "checkedOut": 0,
+      "location": "Art room",
+      "condition": "Excellent"
+    },
+    {
+      "id": "r-06",
+      "name": "Portable projector",
+      "category": "Tech",
+      "icon": "display",
+      "total": 3,
+      "reserved": 0,
+      "checkedOut": 0,
+      "location": "Library AV cabinet",
+      "condition": "Good"
+    },
+    {
+      "id": "r-07",
+      "name": "Reusable signage kit",
+      "category": "Event gear",
+      "icon": "sign",
+      "total": 6,
+      "reserved": 0,
+      "checkedOut": 0,
+      "location": "Activities storage · A4",
+      "condition": "Good"
+    },
+    {
+      "id": "r-08",
+      "name": "Tripod + light pair",
+      "category": "Media",
+      "icon": "light",
+      "total": 4,
+      "reserved": 0,
+      "checkedOut": 0,
+      "location": "Media room",
+      "condition": "Excellent"
+    }
+  ],
+  "requests": [
+    {
+      "id": "q-1042",
+      "title": "Warrior News winter interview booth",
+      "organization": "Warrior News",
+      "resourceId": "r-01",
+      "quantity": 1,
+      "needBy": "2026-12-12",
+      "status": "pending",
+      "note": "Recording a short feature for the school news channel.",
+      "createdAt": "2026-12-05T14:20:00Z"
+    },
+    {
+      "id": "q-1041",
+      "title": "Winter culture showcase",
+      "organization": "Multicultural Club",
+      "resourceId": "r-02",
+      "quantity": 2,
+      "needBy": "2026-12-10",
+      "status": "approved",
+      "note": "A sample event plan for the winter showcase.",
+      "createdAt": "2026-12-04T16:45:00Z"
+    },
+    {
+      "id": "q-1040",
+      "title": "Warrior profiles and portraits",
+      "organization": "Yearbook",
+      "resourceId": "r-03",
+      "quantity": 1,
+      "needBy": "2026-12-08",
+      "status": "checked_out",
+      "note": "Return the camera to the media room after portraits.",
+      "createdAt": "2026-12-03T11:10:00Z"
+    },
+    {
+      "id": "q-1039",
+      "title": "Kindness week kickoff",
+      "organization": "Hope Squad",
+      "resourceId": "r-05",
+      "quantity": 1,
+      "needBy": "2026-12-14",
+      "status": "pending",
+      "note": "A sample student kindness event.",
+      "createdAt": "2026-12-02T09:05:00Z"
+    },
+    {
+      "id": "q-1038",
+      "title": "Winter chess invitational",
+      "organization": "Chess",
+      "resourceId": "r-04",
+      "quantity": 3,
+      "needBy": "2026-12-01",
+      "status": "returned",
+      "note": "Tables are folded and ready for storage.",
+      "createdAt": "2026-11-28T13:30:00Z"
+    }
+  ],
+  "events": [
+    {
+      "id": "e-1",
+      "text": "Multicultural Club request approved",
+      "detail": "Pop-up canopy · 2 units",
+      "time": "2026-12-05T16:20:00Z",
+      "kind": "approved"
+    },
+    {
+      "id": "e-2",
+      "text": "Warrior News audio kit checked out",
+      "detail": "Podcast field kit · Warrior News",
+      "time": "2026-12-05T13:40:00Z",
+      "kind": "checkout"
+    },
+    {
+      "id": "e-3",
+      "text": "Chess invitational tables returned",
+      "detail": "Folding table set · Chess",
+      "time": "2026-12-05T10:15:00Z",
+      "kind": "return"
+    }
+  ],
+  "organizations": [
+    "Warrior News",
+    "Hope Squad",
+    "Yearbook",
+    "Chess",
+    "Multicultural Club",
+    "Choir",
+    "Future Farmers of America",
+    "Latinos in Action"
+  ]
+}

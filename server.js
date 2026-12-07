@@ -11,31 +11,7 @@ const PORT = Number(process.env.PORT || 3000);
 const HOST = process.env.HOST || (process.env.NODE_ENV === 'production' ? '0.0.0.0' : '127.0.0.1');
 const MIME = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml' };
 
-const seed = {
-  resources: [
-    { id: 'r-01', name: 'Podcast field kit', category: 'Audio', icon: 'mic', total: 3, reserved: 0, checkedOut: 0, location: 'Media studio', condition: 'Excellent' },
-    { id: 'r-02', name: 'Pop-up canopy', category: 'Event gear', icon: 'tent', total: 4, reserved: 2, checkedOut: 0, location: 'Storage A · shelf 2', condition: 'Good' },
-    { id: 'r-03', name: 'Mirrorless camera', category: 'Media', icon: 'camera', total: 2, reserved: 0, checkedOut: 1, location: 'Media studio', condition: 'Excellent' },
-    { id: 'r-04', name: 'Folding table set', category: 'Event gear', icon: 'table', total: 8, reserved: 0, checkedOut: 0, location: 'Storage B · rack 1', condition: 'Good' },
-    { id: 'r-05', name: 'Button maker', category: 'Creative', icon: 'spark', total: 2, reserved: 0, checkedOut: 0, location: 'Makerspace', condition: 'Excellent' },
-    { id: 'r-06', name: 'Portable projector', category: 'Tech', icon: 'display', total: 3, reserved: 0, checkedOut: 0, location: 'IT office', condition: 'Good' },
-    { id: 'r-07', name: 'Reusable signage kit', category: 'Event gear', icon: 'sign', total: 6, reserved: 0, checkedOut: 0, location: 'Storage A · shelf 4', condition: 'Good' },
-    { id: 'r-08', name: 'Tripod + light pair', category: 'Media', icon: 'light', total: 4, reserved: 0, checkedOut: 0, location: 'Media studio', condition: 'Excellent' }
-  ],
-  requests: [
-    { id: 'q-1042', title: 'Welcome week interview booth', organization: 'Student Media', resourceId: 'r-01', quantity: 1, needBy: '2026-12-12', status: 'pending', note: 'Recording 3 short student interviews.', createdAt: '2026-12-05T14:20:00.000Z' },
-    { id: 'q-1041', title: 'Winter club showcase', organization: 'Arts Collective', resourceId: 'r-02', quantity: 2, needBy: '2026-12-10', status: 'approved', note: 'Outdoor welcome table by the library.', createdAt: '2026-12-04T16:45:00.000Z' },
-    { id: 'q-1040', title: 'Volunteer portraits', organization: 'Key Club', resourceId: 'r-03', quantity: 1, needBy: '2026-12-08', status: 'checked_out', note: 'Return to the media studio after the shoot.', createdAt: '2026-12-03T11:10:00.000Z' },
-    { id: 'q-1039', title: 'Community craft afternoon', organization: 'Green Team', resourceId: 'r-05', quantity: 1, needBy: '2026-12-14', status: 'pending', note: 'Making take-home buttons from scrap paper.', createdAt: '2026-12-02T09:05:00.000Z' },
-    { id: 'q-1038', title: 'Club fair display', organization: 'Robotics Club', resourceId: 'r-04', quantity: 3, needBy: '2026-12-01', status: 'returned', note: 'Tables are folded and ready for storage.', createdAt: '2026-11-28T13:30:00.000Z' }
-  ],
-  events: [
-    { id: 'e-1', text: 'Arts Collective request approved', detail: 'Pop-up canopy · 2 units', time: '2026-12-05T16:20:00.000Z', kind: 'approved' },
-    { id: 'e-2', text: 'Volunteer portraits checked out', detail: 'Mirrorless camera · Key Club', time: '2026-12-05T13:40:00.000Z', kind: 'checkout' },
-    { id: 'e-3', text: 'Club fair display returned', detail: 'Folding table set · Robotics Club', time: '2026-12-05T10:15:00.000Z', kind: 'return' }
-  ],
-  organizations: ['Arts Collective', 'Green Team', 'Key Club', 'Robotics Club', 'Student Media']
-};
+const seed = require('./sample-data.json');
 
 function clone(value) { return JSON.parse(JSON.stringify(value)); }
 function available(resource) { return resource.total - resource.reserved - resource.checkedOut; }
@@ -184,7 +160,7 @@ function createServer({ dataFile = DATA_FILE, readOnly = process.env.NODE_ENV ==
 }
 
 if (require.main === module) {
-  createServer().listen(PORT, HOST, () => console.log(`Kitline demo ready at http://${HOST}:${PORT}`));
+  createServer().listen(PORT, HOST, () => console.log(`Kitline resource desk ready at http://${HOST}:${PORT}`));
 }
 
 module.exports = { createServer, readState, writeState, snapshot, available, seed };
