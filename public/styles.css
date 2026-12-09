@@ -151,6 +151,11 @@
 .policy-content section{margin:0 0 17px}
 .policy-content h3{margin:0 0 6px;color:#302a2b;font-size:15px}
 .policy-content p{margin:0 0 8px;color:#51494b;font-size:14px;line-height:1.6}
+.app-shell{padding-left:244px}
+.sidebar{position:fixed;z-index:20;top:0;left:0;right:auto;height:100vh;height:100dvh;overflow-y:auto;padding-top:62px;border-right:1px solid var(--line);border-left:0}
+@media(max-width:1050px){.app-shell{padding-left:215px}}
+@media(max-width:800px){.app-shell{padding-left:68px}.sidebar{padding-top:56px}}
+@media(max-width:560px){.app-shell{padding-left:0}.sidebar{top:auto;right:0;left:0;bottom:0;height:61px;overflow:visible;padding-top:4px;border:0;border-top:1px solid var(--line)}}
 .source-list{display:grid;gap:18px}
 .source-list h3{margin:0 0 8px;color:#302a2b;font-size:15px}
 .source-list ul{display:grid;gap:10px;margin:0;padding-left:20px;color:#51494b;font-size:14px;line-height:1.5}
