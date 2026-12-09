@@ -72,6 +72,18 @@ test('the app shell and local assets are served', async () => {
   const script = await fetch(`${origin}/app.js`);
   assert.equal(script.status, 200);
   assert.match(await script.text(), /loadSnapshot/);
+  const icon = await fetch(`${origin}/favicon.svg`);
+  assert.equal(icon.status, 200);
+  assert.match(icon.headers.get('content-type'), /image\/svg\+xml/);
+});
+
+test('health check is uncached and reports the current mode', async () => {
+  const response = await fetch(`${origin}/healthz`);
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get('cache-control'), 'no-store');
+  assert.deepEqual(await response.json(), { status: 'ok', mode: 'interactive' });
+  assert.equal(response.headers.get('x-frame-options'), 'DENY');
+  assert.match(response.headers.get('permissions-policy') || '', /camera=\(\)/);
 });
 
 test('production mode exposes data without allowing public changes', async () => {

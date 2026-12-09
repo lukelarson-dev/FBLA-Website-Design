@@ -141,13 +141,19 @@ function createServer({ dataFile = DATA_FILE, readOnly = process.env.NODE_ENV ==
   return http.createServer(async (req, res) => {
     const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
     res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('X-Frame-Options', 'DENY');
     res.setHeader('Referrer-Policy', 'no-referrer');
+    res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
     res.setHeader('Content-Security-Policy', "default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data: https://cmsv2-assets.apptegy.net; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'");
     try {
+      if (req.method === 'GET' && url.pathname === '/healthz') {
+        res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+        return res.end(JSON.stringify({ status: 'ok', mode: readOnly ? 'read-only' : 'interactive' }));
+      }
       if (url.pathname.startsWith('/api/')) return await handleApi(req, res, url, dataFile, readOnly);
       if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405); return res.end(); }
       const requested = url.pathname === '/' ? 'index.html' : url.pathname.slice(1);
-      const known = new Set(['index.html', 'styles.css', 'app.js']);
+      const known = new Set(['index.html', 'styles.css', 'app.js', 'favicon.svg']);
       if (!known.has(requested)) { res.writeHead(404); return res.end('Not found'); }
       const contents = await fs.readFile(path.join(PUBLIC_DIR, requested));
       res.writeHead(200, { 'Content-Type': MIME[path.extname(requested)], 'Cache-Control': 'no-cache' });
