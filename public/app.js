@@ -139,7 +139,7 @@ function recommendationBoard() {
     const advice = item.pressure >= .5
       ? 'At least half the stock is committed. Check return dates and overlapping requests before approving another hold.'
       : 'Requests are repeating while most units remain free. Try scheduled checkout windows before buying more.';
-    return `<article class="recommendation-card"><div class="recommendation-card-top"><h3>${esc(item.name)}</h3><span class="recommendation-flag">Watch</span></div><p class="recommendation-metric">${item.requestCount} requests · ${item.requestedUnits} units requested · ${item.available} of ${item.total} free</p><p>${advice}</p></article>`;
+    return `<article class="recommendation-card"><div class="recommendation-card-top"><h3>${esc(item.name)}</h3><span class="recommendation-flag">Watch</span></div><p class="recommendation-metric">${item.requestCount} request${item.requestCount === 1 ? '' : 's'} · ${item.requestedUnits} units requested · ${item.available} of ${item.total} free</p><p>${advice}</p></article>`;
   }).join('') : `<div class="recommendation-empty"><strong>No equipment pressure flagged.</strong><span>Watch level: 2+ requests or at least half of the stock committed.</span></div>`;
   const roomContent = roomSignals.length ? roomSignals.map(room => `<article class="recommendation-card"><div class="recommendation-card-top"><h3>${esc(room.name)}</h3><span class="recommendation-flag">Busy</span></div><p class="recommendation-metric">${room.holds} holds · ${room.hours} booked hours in the next 30 days</p><p>Check for overlapping dates and offer another suitable space when the room is already held.</p></article>`).join('') : (() => {
     const busiest = roomUsage[0];
