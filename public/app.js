@@ -112,6 +112,41 @@ function statsMarkup() {
     <article class="stat-card"><div class="stat-head"><span>Clubs & groups</span><span class="stat-icon purple" aria-hidden="true">♧</span></div><div class="stat-value"><strong>${stats.organizations}</strong><span>in this demo</span></div><div class="stat-foot">Example Weber High organizations</div></article>
   </section>`;
 }
+function upcomingRoomUsage() {
+  const today = new Date(); today.setHours(0,0,0,0);
+  const until = new Date(today); until.setDate(until.getDate() + 30);
+  const upcoming = allBookings().filter(item => { const date = new Date(`${item.date}T12:00:00`); return date >= today && date < until; });
+  return (state.data.rooms || []).map(room => {
+    const holds = upcoming.filter(item => item.roomId === room.id);
+    const minutes = holds.reduce((sum,item) => { const [sh,sm]=item.start.split(':').map(Number); const [eh,em]=item.end.split(':').map(Number); return sum + (eh*60+em-sh*60-sm); }, 0);
+    return { ...room, holds: holds.length, hours: Math.round(minutes / 6) / 10 };
+  }).sort((a,b) => b.holds-a.holds || b.hours-a.hours);
+}
+function recommendationBoard() {
+  const requests = insightRequestRows();
+  const equipmentSignals = state.data.resources.map(item => {
+    const matches = requests.filter(request => request.resourceId === item.id);
+    const available = localAvailability(item);
+    const committed = item.total - available;
+    return { ...item, available, committed, pressure: item.total ? committed / item.total : 0, requestCount: matches.length, requestedUnits: matches.reduce((sum,request) => sum + Number(request.quantity || 0), 0) };
+  }).filter(item => item.requestCount >= 2 || (item.requestCount > 0 && item.pressure >= .5))
+    .sort((a,b) => b.requestCount-a.requestCount || b.pressure-a.pressure || b.requestedUnits-a.requestedUnits)
+    .slice(0,3);
+  const roomUsage = upcomingRoomUsage();
+  const roomSignals = roomUsage.filter(room => room.holds >= 3 || room.hours >= 4);
+  const range = state.insightPeriod === 'all' ? 'all recorded requests' : `the last ${state.insightPeriod} days`;
+  const equipmentContent = equipmentSignals.length ? equipmentSignals.map(item => {
+    const advice = item.pressure >= .5
+      ? 'At least half the stock is committed. Check return dates and overlapping requests before approving another hold.'
+      : 'Requests are repeating while most units remain free. Try scheduled checkout windows before buying more.';
+    return `<article class="recommendation-card"><div class="recommendation-card-top"><h3>${esc(item.name)}</h3><span class="recommendation-flag">Watch</span></div><p class="recommendation-metric">${item.requestCount} requests · ${item.requestedUnits} units requested · ${item.available} of ${item.total} free</p><p>${advice}</p></article>`;
+  }).join('') : `<div class="recommendation-empty"><strong>No equipment pressure flagged.</strong><span>Watch level: 2+ requests or at least half of the stock committed.</span></div>`;
+  const roomContent = roomSignals.length ? roomSignals.map(room => `<article class="recommendation-card"><div class="recommendation-card-top"><h3>${esc(room.name)}</h3><span class="recommendation-flag">Busy</span></div><p class="recommendation-metric">${room.holds} holds · ${room.hours} booked hours in the next 30 days</p><p>Check for overlapping dates and offer another suitable space when the room is already held.</p></article>`).join('') : (() => {
+    const busiest = roomUsage[0];
+    return `<div class="recommendation-empty"><strong>Room use looks balanced.</strong><span>${busiest ? `Busiest room: ${esc(busiest.name)} · ${busiest.holds} holds · ${busiest.hours} hours in the next 30 days.` : 'No sample room holds in the next 30 days.'}</span><span>Watch level: 3+ holds or 4+ booked hours per room.</span></div>`;
+  })();
+  return `<section class="panel recommendation-board" aria-labelledby="recommendation-title"><div class="panel-head recommendation-board-head"><div><p class="eyebrow">STAFF COORDINATOR</p><h2 class="panel-title" id="recommendation-title">Recommendation board</h2><p class="panel-subtitle">Demand signals from ${esc(range)} and upcoming room holds. Demo data only.</p></div></div><div class="recommendation-grid"><section class="recommendation-group" aria-label="Equipment recommendations"><div class="recommendation-group-head"><h3>Equipment to watch</h3><button class="text-button" data-nav="inventory" type="button">View inventory</button></div>${equipmentContent}</section><section class="recommendation-group" aria-label="Room recommendations"><div class="recommendation-group-head"><h3>Room demand</h3><button class="text-button" data-nav="spaces" type="button">Open calendar</button></div>${roomContent}</section></div></section>`;
+}
 function overview() {
   const pending = allRequests().filter(item => item.status === 'pending').slice(0, 4);
   const activity = state.data.events.slice(0, 4);
@@ -120,6 +155,7 @@ function overview() {
   return `<div class="welcome-row"><div><p class="eyebrow">${dateLabel} <span aria-hidden="true">·</span> WEBER HIGH RESOURCE DESK</p><h1>Equipment and spaces for Weber clubs.</h1><p>Browse shared gear, track requests, and plan a place to meet.</p></div><span class="date-chip"><strong>${state.data.organizations.length}</strong> example groups</span></div>
     <section class="hero"><div class="hero-copy"><p class="hero-kicker"><span></span> Shared equipment · meeting spaces</p><h2>Find what your club needs.</h2><p>Check equipment availability or send a request for a meeting space.</p><div class="hero-actions"><button class="button button-primary button-small" data-nav="spaces" type="button">View room calendar</button><button class="hero-link" data-nav="inventory" type="button">Browse equipment</button></div></div><div class="hero-art"><img src="https://cmsv2-assets.apptegy.net/uploads/25033/file/6099017/3f3a4d17-5d6e-4411-9726-4fdcb5028965.jpeg" alt="Weber High School Centennial Celebration banner, 1927–2027" fetchpriority="high" decoding="async"></div></section>
     ${statsMarkup()}
+    ${state.role === 'coordinator' ? recommendationBoard() : ''}
     <div class="dashboard-grid"><section class="panel"><div class="panel-head"><div><h2 class="panel-title">Requests to review</h2><p class="panel-subtitle">Pending equipment requests</p></div><button class="text-button" data-nav="requests">All requests</button></div><div class="request-list">${pending.length ? pending.map(item => requestRow(item, true)).join('') : '<div class="empty-state">No equipment requests need review.</div>'}</div></section>
     <section class="panel"><div class="panel-head"><div><h2 class="panel-title">Recent handoffs</h2><p class="panel-subtitle">Latest handoffs and returns</p></div><button class="text-button" data-nav="activity">View log</button></div><div class="activity-list">${activity.length ? activity.map(activityMarkup).join('') : '<div class="empty-state">No equipment activity yet.</div>'}</div></section></div>`;
 }
@@ -435,4 +471,3 @@ $('#booking-dialog').addEventListener('click', event => { if (event.target === b
 $('#sources-dialog').addEventListener('click', event => { if (event.target === sourcesDialog) sourcesDialog.close(); });
 $('#access-dialog').addEventListener('click', event => { if (event.target === $('#access-dialog')) $('#access-dialog').close(); });
 loadSnapshot();
-
