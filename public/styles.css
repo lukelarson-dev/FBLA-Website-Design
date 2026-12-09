@@ -144,6 +144,13 @@
 .footer-link{border:0;padding:4px 0;background:transparent;color:#6f343a;font:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px}
 .footer-link:hover{color:#171416}
 #sources-dialog .modal-form{max-height:calc(100dvh - 35px);overflow:auto}
+.consent-check{display:grid;grid-template-columns:20px minmax(0,1fr);align-items:start;gap:10px;margin:5px 0 14px;padding:12px;border:1px solid #ded6d7;border-radius:9px;background:#fff;color:#443b3d;font-size:13px;line-height:1.5}
+.consent-check input{width:20px;height:20px;margin:1px 0 0;accent-color:var(--forest)}
+.inline-policy{border:0;padding:0;background:none;color:#77212b;font:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.policy-content{max-height:calc(100dvh - 35px);overflow:auto}
+.policy-content section{margin:0 0 17px}
+.policy-content h3{margin:0 0 6px;color:#302a2b;font-size:15px}
+.policy-content p{margin:0 0 8px;color:#51494b;font-size:14px;line-height:1.6}
 .source-list{display:grid;gap:18px}
 .source-list h3{margin:0 0 8px;color:#302a2b;font-size:15px}
 .source-list ul{display:grid;gap:10px;margin:0;padding-left:20px;color:#51494b;font-size:14px;line-height:1.5}
