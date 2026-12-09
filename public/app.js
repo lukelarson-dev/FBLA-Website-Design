@@ -1,6 +1,6 @@
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
-const state = { data: null, page: 'overview', requestFilter: 'all', inventoryFilter: 'All', search: '', insightPeriod: '90', calendarMonth: new Date(new Date().getFullYear(), new Date().getMonth(), 1), localBookings: [], deletedRoomReservationIds: [], localRequests: [], role: 'guest' };
+const state = { data: null, page: 'overview', requestFilter: 'all', inventoryFilter: 'All', search: '', insightPeriod: '90', calendarMonth: new Date(new Date().getFullYear(), new Date().getMonth(), 1), localBookings: [], deletedRoomReservationIds: [], localRequests: [], requestUpdates: {}, role: 'guest' };
 const content = $('#page-content');
 const dialog = $('#request-dialog');
 const resourceDialog = $('#resource-dialog');
@@ -9,6 +9,7 @@ const sourcesDialog = $('#sources-dialog');
 try { state.localBookings = JSON.parse(localStorage.getItem('kitline-demo-room-requests') || '[]'); } catch { state.localBookings = []; }
 try { state.deletedRoomReservationIds = JSON.parse(localStorage.getItem('kitline-deleted-room-reservations') || '[]'); } catch { state.deletedRoomReservationIds = []; }
 try { state.localRequests = JSON.parse(localStorage.getItem('kitline-demo-resource-requests') || '[]'); } catch { state.localRequests = []; }
+try { state.requestUpdates = JSON.parse(localStorage.getItem('kitline-demo-request-updates') || '{}'); } catch { state.requestUpdates = {}; }
 try { state.role = localStorage.getItem('kitline-demo-role') || 'guest'; } catch {}
 let toastTimer;
 
@@ -60,7 +61,7 @@ function deleteRoomBooking(id) {
   showToast('Calendar event deleted from this browser.');
 }
 function deleteRoomButton(item, text = '×') { return `<button class="calendar-delete" type="button" data-booking-delete="${esc(item.id)}" aria-label="Permanently delete ${esc(item.title)} from this browser" title="Delete event">${text}</button>`; }
-function allRequests() { return [...(state.data?.requests || []), ...state.localRequests.map(item => ({ ...item, localOnly: true }))]; }
+function allRequests() { return [...(state.data?.requests || []).map(item => ({ ...item, ...(state.requestUpdates[item.id] || {}), demoManaged: true })), ...state.localRequests.map(item => ({ ...item, localOnly: true }))]; }
 function localAvailability(resource) {
   const inUse = state.localRequests.filter(item => item.resourceId === resource.id && ['approved','checked_out'].includes(item.status)).reduce((sum,item)=>sum+item.quantity,0);
   return Math.max(0, resource.available - inUse);
@@ -181,7 +182,11 @@ function actionsFor(item) {
     if (item.status === 'checked_out') return `<div class="action-group">${button('return','Mark returned')}</div>`;
     return '<span class="tiny-date">Complete</span>';
   }
-  if (state.data.readOnly) return '<span class="tiny-date" aria-label="No action available in the sample">—</span>';
+  if (state.data.readOnly) {
+    if (state.role !== 'coordinator' || !item.demoManaged) return '<span class="tiny-date" aria-label="No action available in the sample">—</span>';
+    if (item.status === 'pending') return `<div class="action-group"><button class="action-button" data-demo-request="approve" data-id="${esc(item.id)}">Approve</button><button class="action-button danger" data-demo-request="deny" data-id="${esc(item.id)}">Deny</button><button class="action-button" data-demo-request="suggest" data-id="${esc(item.id)}">Suggest alternative</button></div>`;
+    return `<span class="tiny-date">${item.status === 'alternative_suggested' ? 'Alternative suggested' : 'Coordinator decision saved here'}</span>`;
+  }
   const buttons = [];
   if (item.status === 'pending') buttons.push(`<button class="action-button" data-action="approve" data-id="${esc(item.id)}">Approve</button>`, `<button class="action-button danger" data-action="decline" data-id="${esc(item.id)}">Decline</button>`);
   if (item.status === 'approved') buttons.push(`<button class="action-button" data-action="checkout" data-id="${esc(item.id)}">Check out</button>`, `<button class="action-button danger" data-action="decline" data-id="${esc(item.id)}">Cancel</button>`);
@@ -189,7 +194,8 @@ function actionsFor(item) {
   return buttons.length ? `<div class="action-group">${buttons.join('')}</div>` : '<span class="tiny-date">—</span>';
 }
 function requestTable(item) {
-  return `<tr><td><span class="table-primary">${esc(item.title)}</span><span class="table-secondary">${esc(item.organization)}</span></td><td>${esc(resourceName(item.resourceId))}</td><td>${item.quantity}</td><td>${moneylessDate(item.needBy)}</td><td>${statusPill(item.status)}</td><td>${actionsFor(item)}</td></tr>`;
+  const suggestion = item.suggestion ? `<span class="table-secondary">Suggested instead: ${esc(item.suggestion)}</span>` : '';
+  return `<tr><td><span class="table-primary">${esc(item.title)}</span><span class="table-secondary">${esc(item.organization)}</span>${suggestion}</td><td>${esc(resourceName(item.resourceId))}</td><td>${item.quantity}</td><td>${moneylessDate(item.needBy)}</td><td>${statusPill(item.status)}</td><td>${actionsFor(item)}</td></tr>`;
 }
 function requestsPage() {
   const filters = ['all', 'pending', 'approved', 'checked_out', 'returned', 'declined'];
@@ -396,6 +402,27 @@ document.addEventListener('click', async event => {
   if (event.target.closest('[data-close-sources]')) { sourcesDialog.close(); return; }
   const filter = event.target.closest('[data-filter]');
   if (filter) { state.requestFilter = filter.dataset.filter; render(); return; }
+  const demoRequestAction = event.target.closest('[data-demo-request]');
+  if (demoRequestAction) {
+    if (state.role !== 'coordinator') return showToast('Switch to Staff coordinator to review sample requests.');
+    const request = (state.data.requests || []).find(item => item.id === demoRequestAction.dataset.id);
+    if (!request) return showToast('That sample request could not be found.');
+    const actionName = demoRequestAction.dataset.demoRequest;
+    let update = { status: actionName === 'approve' ? 'approved' : 'declined' };
+    if (actionName === 'suggest') {
+      const source = state.data.resources.find(item => item.id === request.resourceId);
+      const alternatives = state.data.resources.map(item => ({...item, available: localAvailability(item)})).filter(item => item.id !== request.resourceId && item.available > 0);
+      const alternative = alternatives.find(item => item.category === source?.category) || alternatives[0];
+      if (!alternative) return showToast('No sample alternative is currently available.');
+      update = { status: 'alternative_suggested', suggestion: alternative.name };
+    }
+    state.requestUpdates[request.id] = update;
+    try { localStorage.setItem('kitline-demo-request-updates', JSON.stringify(state.requestUpdates)); }
+    catch { delete state.requestUpdates[request.id]; return showToast('This browser could not save the sample decision.'); }
+    render();
+    showToast(actionName === 'approve' ? 'Sample request approved in this browser.' : actionName === 'deny' ? 'Sample request denied in this browser.' : `Suggested ${update.suggestion} in this browser.`);
+    return;
+  }
   const action = event.target.closest('[data-action]');
   if (action) {
     action.disabled = true;
