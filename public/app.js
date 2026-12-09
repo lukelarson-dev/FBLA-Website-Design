@@ -132,22 +132,25 @@ function recommendationBoard() {
     const committed = item.total - available;
     return { ...item, available, committed, pressure: item.total ? committed / item.total : 0, requestCount: matches.length, requestedUnits: matches.reduce((sum,request) => sum + Number(request.quantity || 0), 0) };
   }).filter(item => item.requestCount >= 2 || (item.requestCount > 0 && item.pressure >= .5))
-    .sort((a,b) => b.requestCount-a.requestCount || b.pressure-a.pressure || b.requestedUnits-a.requestedUnits)
+    .sort((a,b) => Number(a.available > 0)-Number(b.available > 0) || b.requestCount-a.requestCount || b.pressure-a.pressure || b.requestedUnits-a.requestedUnits)
     .slice(0,3);
   const roomUsage = upcomingRoomUsage();
   const roomSignals = roomUsage.filter(room => room.holds >= 3 || room.hours >= 4);
   const range = state.insightPeriod === 'all' ? 'all recorded requests' : `the last ${state.insightPeriod} days`;
   const equipmentContent = equipmentSignals.length ? equipmentSignals.map(item => {
-    const advice = item.pressure >= .5
+    const unavailable = item.available === 0;
+    const advice = unavailable
+      ? `All ${item.total} units are reserved or checked out. Review the pending request and suggest an available alternative before approving another.`
+      : item.pressure >= .5
       ? 'At least half the stock is committed. Check return dates and overlapping requests before approving another hold.'
       : 'Requests are repeating while most units remain free. Try scheduled checkout windows before buying more.';
-    return `<article class="recommendation-card"><div class="recommendation-card-top"><h3>${esc(item.name)}</h3><span class="recommendation-flag">Watch</span></div><p class="recommendation-metric">${item.requestCount} request${item.requestCount === 1 ? '' : 's'} · ${item.requestedUnits} units requested · ${item.available} of ${item.total} free</p><p>${advice}</p></article>`;
+    return `<article class="recommendation-card${unavailable ? ' recommendation-card-critical' : ''}"><div class="recommendation-card-top"><h3>${esc(item.name)}</h3><span class="recommendation-flag${unavailable ? ' recommendation-flag-critical' : ''}"${unavailable ? ' role="status"' : ''}>${unavailable ? '0 available' : 'Watch'}</span></div><p class="recommendation-metric">${item.requestCount} request${item.requestCount === 1 ? '' : 's'} · ${item.requestedUnits} units requested · ${item.available} of ${item.total} free</p><p>${advice}</p></article>`;
   }).join('') : `<div class="recommendation-empty"><strong>No equipment pressure flagged.</strong><span>Watch level: 2+ requests or at least half of the stock committed.</span></div>`;
   const roomContent = roomSignals.length ? roomSignals.map(room => `<article class="recommendation-card"><div class="recommendation-card-top"><h3>${esc(room.name)}</h3><span class="recommendation-flag">Busy</span></div><p class="recommendation-metric">${room.holds} holds · ${room.hours} booked hours in the next 30 days</p><p>Check for overlapping dates and offer another suitable space when the room is already held.</p></article>`).join('') : (() => {
     const busiest = roomUsage[0];
     return `<div class="recommendation-empty"><strong>Room use looks balanced.</strong><span>${busiest ? `Busiest room: ${esc(busiest.name)} · ${busiest.holds} holds · ${busiest.hours} hours in the next 30 days.` : 'No sample room holds in the next 30 days.'}</span><span>Watch level: 3+ holds or 4+ booked hours per room.</span></div>`;
   })();
-  return `<section class="panel recommendation-board" aria-labelledby="recommendation-title"><div class="panel-head recommendation-board-head"><div><p class="eyebrow">STAFF COORDINATOR</p><h2 class="panel-title" id="recommendation-title">Recommendation board</h2><p class="panel-subtitle">Demand signals from ${esc(range)} and upcoming room holds. Demo data only.</p></div></div><div class="recommendation-grid"><section class="recommendation-group" aria-label="Equipment recommendations"><div class="recommendation-group-head"><h3>Equipment to watch</h3><button class="text-button" data-nav="inventory" type="button">View inventory</button></div>${equipmentContent}</section><section class="recommendation-group" aria-label="Room recommendations"><div class="recommendation-group-head"><h3>Room demand</h3><button class="text-button" data-nav="spaces" type="button">Open calendar</button></div>${roomContent}</section></div></section>`;
+  return `<section class="panel recommendation-board" aria-labelledby="recommendation-title"><div class="panel-head recommendation-board-head"><div><p class="eyebrow">STAFF COORDINATOR</p><h2 class="panel-title" id="recommendation-title">Recommendation board</h2><p class="panel-subtitle">Demand signals from ${esc(range)} and upcoming room holds. Demo data only.</p></div></div><div class="recommendation-grid"><section class="recommendation-group" aria-label="Equipment recommendations"><div class="recommendation-group-head"><h3>Equipment status</h3><button class="text-button" data-nav="inventory" type="button">View inventory</button></div>${equipmentContent}</section><section class="recommendation-group" aria-label="Room recommendations"><div class="recommendation-group-head"><h3>Room demand</h3><button class="text-button" data-nav="spaces" type="button">Open calendar</button></div>${roomContent}</section></div></section>`;
 }
 function overview() {
   const pending = allRequests().filter(item => item.status === 'pending').slice(0, 4);
