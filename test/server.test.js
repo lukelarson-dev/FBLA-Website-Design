@@ -22,7 +22,7 @@ test('request, approval, checkout, and return update quantities safely', async (
   const initial = await call('/api/snapshot');
   assert.equal(initial.status, 200);
   assert.equal(initial.body.stats.pending, 4);
-  const resource = initial.body.resources.find(item => item.id === 'r-06');
+  const resource = initial.body.resources.find(item => item.id === 'r-01');
   const startingAvailable = resource.available;
 
   const created = await call('/api/requests', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title: 'Test workshop', organization: 'Demo Club', resourceId: resource.id, quantity: 1, needBy: '2026-12-20', note: '' }) });
@@ -94,7 +94,8 @@ test('production mode exposes data without allowing public changes', async () =>
     const snapshot = await fetch(`${lockedOrigin}/api/snapshot`).then(response => response.json());
     assert.equal(snapshot.readOnly, true);
     assert.equal(snapshot.resources.length, 12);
-    assert.equal(snapshot.requests.length, 18);
+    assert.equal(snapshot.requests.length, 21);
+    assert.equal(snapshot.resources.find(item => item.id === 'r-06').available, 0);
     const attempt = await fetch(`${lockedOrigin}/api/reset`, { method: 'POST' });
     assert.equal(attempt.status, 403);
   } finally {
