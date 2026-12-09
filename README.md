@@ -20,6 +20,8 @@ Run the automated checks with:
 npm test
 ```
 
+For a judge-ready walkthrough and regional setup checklist, see [REGIONAL-DEMO-RUNBOOK.md](REGIONAL-DEMO-RUNBOOK.md).
+
 ## Main features
 
 - Search the catalog and filter it by category.
@@ -67,4 +69,3 @@ The request lifecycle is `pending → approved → checked_out → returned`. Ea
 Locally, Kitline binds to `127.0.0.1` and stores data in the project folder. In production, it binds to the platform network, uses its mounted persistent volume, and runs in read-only mode. The public version is intended for browsing the example inventory and workflow.
 
 This project is a small example, not a production resource system. Its demo-role switch is not authentication and provides no real access control. The public site's sample requests are saved in the current browser only; other visitors and school staff cannot see them. The site has no user accounts, sign-in, role-based permissions, or shared booking database. Do not enter real student information, and do not treat sample spaces or requests as school-authorized availability.
-

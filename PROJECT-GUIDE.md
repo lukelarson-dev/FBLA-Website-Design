@@ -15,6 +15,8 @@ This independent example presents a shared resource desk for Weber High School c
 
 To see a complete workflow, add a request, approve it, check it out, then record its return. The counts should move with each step.
 
+For a paced judge walkthrough, setup checklist, and likely Q&A, see [REGIONAL-DEMO-RUNBOOK.md](REGIONAL-DEMO-RUNBOOK.md).
+
 ## Implementation tour
 
 - The browser reads a snapshot from `GET /api/snapshot`.
@@ -28,4 +30,3 @@ To see a complete workflow, add a request, approve it, check it out, then record
 ## Design notes
 
 The interface uses Weber High-inspired red and black accents, the school's Centennial banner, responsive layouts, semantic headings, labeled fields, a skip link, visible keyboard focus, and native modal dialogs. The accessibility references are listed in [SOURCES.md](SOURCES.md). The interface has not had an independent accessibility audit.
-

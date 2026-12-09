@@ -97,7 +97,7 @@ function overview() {
   const now = new Date();
   const dateLabel = new Intl.DateTimeFormat('en-US', { weekday: 'long', month: 'long', day: 'numeric' }).format(now).toUpperCase();
   return `<div class="welcome-row"><div><p class="eyebrow">${dateLabel} <span aria-hidden="true">·</span> WEBER HIGH RESOURCE DESK</p><h1>Equipment and spaces for Weber clubs.</h1><p>Browse shared gear, track requests, and plan a place to meet.</p></div><span class="date-chip"><strong>${state.data.organizations.length}</strong> example groups</span></div>
-    <section class="hero"><div class="hero-copy"><p class="hero-kicker"><span></span> Shared equipment · meeting spaces</p><h2>Find what your club needs.</h2><p>Check equipment availability or send a request for a meeting space.</p><div class="hero-actions"><button class="button button-primary button-small" data-nav="spaces" type="button">View room calendar</button><button class="hero-link" data-nav="inventory" type="button">Browse equipment</button></div></div><div class="hero-art"><img src="https://cmsv2-assets.apptegy.net/uploads/25033/file/6099017/3f3a4d17-5d6e-4411-9726-4fdcb5028965.jpeg" alt="Weber High School Centennial Celebration banner, 1927–2027"></div></section>
+    <section class="hero"><div class="hero-copy"><p class="hero-kicker"><span></span> Shared equipment · meeting spaces</p><h2>Find what your club needs.</h2><p>Check equipment availability or send a request for a meeting space.</p><div class="hero-actions"><button class="button button-primary button-small" data-nav="spaces" type="button">View room calendar</button><button class="hero-link" data-nav="inventory" type="button">Browse equipment</button></div></div><div class="hero-art"><img src="https://cmsv2-assets.apptegy.net/uploads/25033/file/6099017/3f3a4d17-5d6e-4411-9726-4fdcb5028965.jpeg" alt="Weber High School Centennial Celebration banner, 1927–2027" fetchpriority="high" decoding="async"></div></section>
     ${statsMarkup()}
     <div class="dashboard-grid"><section class="panel"><div class="panel-head"><div><h2 class="panel-title">Requests to review</h2><p class="panel-subtitle">Pending equipment requests</p></div><button class="text-button" data-nav="requests">All requests</button></div><div class="request-list">${pending.length ? pending.map(item => requestRow(item, true)).join('') : '<div class="empty-state">No equipment requests need review.</div>'}</div></section>
     <section class="panel"><div class="panel-head"><div><h2 class="panel-title">Recent handoffs</h2><p class="panel-subtitle">Latest handoffs and returns</p></div><button class="text-button" data-nav="activity">View log</button></div><div class="activity-list">${activity.length ? activity.map(activityMarkup).join('') : '<div class="empty-state">No equipment activity yet.</div>'}</div></section></div>`;
@@ -184,6 +184,13 @@ function render() {
   $('#request-intro').textContent = state.data.readOnly ? 'This example request is saved only in this browser.' : 'Tell the resource desk what your group needs.';
   $('#request-submit').textContent = state.data.readOnly ? 'Save sample request' : 'Send request';
   content.innerHTML = ({ overview, inventory: inventoryPage, spaces: spacesPage, requests: requestsPage, activity: activityPage })[state.page]();
+  const heroImage = $('.hero-art img');
+  heroImage?.addEventListener('error', () => {
+    const fallback = document.createElement('div');
+    fallback.className = 'hero-image-fallback';
+    fallback.innerHTML = '<strong>Weber High School</strong><span>Centennial Celebration · 1927–2027</span>';
+    heroImage.replaceWith(fallback);
+  }, { once: true });
   if (state.data.readOnly && state.page !== 'spaces') content.insertAdjacentHTML('afterbegin', '<div class="readonly-note" role="note"><span aria-hidden="true">◉</span> Demo data · Requests stay in this browser and are not real reservations.</div>');
   const search = $('#inventory-search');
   if (search) search.addEventListener('input', () => { state.search = search.value; const cursor = search.selectionStart; render(); $('#inventory-search').focus(); $('#inventory-search').setSelectionRange(cursor, cursor); });
@@ -336,4 +343,3 @@ $('#booking-dialog').addEventListener('click', event => { if (event.target === b
 $('#sources-dialog').addEventListener('click', event => { if (event.target === sourcesDialog) sourcesDialog.close(); });
 $('#access-dialog').addEventListener('click', event => { if (event.target === $('#access-dialog')) $('#access-dialog').close(); });
 loadSnapshot();
-

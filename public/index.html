@@ -9,6 +9,7 @@
   <meta property="og:title" content="Kitline — Weber High resource desk">
   <meta property="og:description" content="A sample equipment catalog, room calendar, and request workflow for Weber High clubs.">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="preconnect" href="https://cmsv2-assets.apptegy.net" crossorigin>
   <title>Kitline — Weber High resource desk</title>
   <link rel="stylesheet" href="/styles.css">
   <script src="/app.js" defer></script>
@@ -17,7 +18,7 @@
   <a class="skip-link" href="#main">Skip to content</a>
   <div class="app-shell">
     <aside class="sidebar" aria-label="Main navigation">
-      <a class="brand" href="#overview" aria-label="Kitline home">
+      <a class="brand" href="#overview" data-nav="overview" aria-label="Kitline home">
         <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M8 7.5h9.4a4.6 4.6 0 0 1 0 9.2H8V7.5Z"/><path d="M8 16.7h12.2a4.6 4.6 0 0 1 0 9.2H8v-9.2Z"/><path d="M12.2 12.1h4.4M12.2 21.3h6.7"/></svg></span>
         <span class="brand-copy"><strong>kitline</strong><small>WEBER HIGH SCHOOL</small></span>
       </a>
@@ -39,7 +40,7 @@
         <div class="breadcrumbs"><span>Workspace</span><span aria-hidden="true">/</span><strong id="crumb-current">Overview</strong></div>
         <div class="topbar-right"><button id="profile-options-top" class="button button-quiet button-small" type="button">Guest preview</button><button id="new-request-top" class="button button-primary button-small" aria-label="Create an equipment request" type="button"><span aria-hidden="true">＋</span> Request equipment</button></div>
       </header>
-      <div id="page-content" class="page-content" aria-live="polite"></div>
+      <div id="page-content" class="page-content" aria-live="polite"><div class="loading-state" role="status">Loading the sample resource desk…</div></div>
       <footer class="app-footer"><span>Kitline <span aria-hidden="true">·</span> Weber High example workspace</span><span>Independent sample, not an official school service</span><button class="footer-link" type="button" data-open-sources>Sources &amp; project notes</button></footer>
     </main>
   </div>
@@ -101,4 +102,3 @@
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 </body>
 </html>
-
