@@ -83,7 +83,7 @@ function statsMarkup() {
   const requests = allRequests();
   const availableUnits = state.data.resources.reduce((sum,item)=>sum+localAvailability(item),0);
   const pending = requests.filter(item=>item.status==='pending').length;
-  const checkedOut = requests.filter(item=>item.status==='checked_out').length;
+  const checkedOut = requests.filter(item=>item.status==='checked_out').reduce((sum,item)=>sum + Number(item.quantity || 0), 0);
   return `<section class="stats-grid" aria-label="Resource desk summary">
     <article class="stat-card"><div class="stat-head"><span>Available equipment</span><span class="stat-icon green" aria-hidden="true">▦</span></div><div class="stat-value"><strong>${availableUnits}</strong><span>units ready</span></div><div class="stat-foot">Across ${state.data.resources.length} catalog items</div></article>
     <article class="stat-card"><div class="stat-head"><span>Pending requests</span><span class="stat-icon orange" aria-hidden="true">◷</span></div><div class="stat-value"><strong>${pending}</strong><span>need review</span></div><div class="stat-foot">Sample equipment requests</div></article>
@@ -256,7 +256,7 @@ function exportInsights() {
     rows.push(['Room use',room.name,room.type,'',room.capacity,'','',holds.length,hours]);
   }
   const blob=new Blob([`\uFEFF${rows.map(row=>row.map(quote).join(',')).join('\r\n')}`],{type:'text/csv;charset=utf-8'});
-  const url=URL.createObjectURL(blob); const link=document.createElement('a'); link.href=url; link.download='kitline-sample-resource-report.csv'; link.click(); URL.revokeObjectURL(url);
+  const url=URL.createObjectURL(blob); const link=document.createElement('a'); link.href=url; link.download='kitline-sample-resource-report.csv'; link.click(); setTimeout(()=>URL.revokeObjectURL(url),1000);
   showToast('Sample inventory and room report downloaded.');
 }
 function openBooking(roomId = '') {
