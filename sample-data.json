@@ -61,8 +61,8 @@
       "category": "Tech",
       "icon": "display",
       "total": 3,
-      "reserved": 0,
-      "checkedOut": 0,
+      "reserved": 2,
+      "checkedOut": 1,
       "location": "Library AV cabinet",
       "condition": "Good"
     },
@@ -177,6 +177,39 @@
       "status": "pending",
       "note": "Projector request for a sample club presentation.",
       "createdAt": "2026-12-06T10:45:00Z"
+    },
+    {
+      "id": "q-1048",
+      "title": "FBLA regional presentation rehearsal",
+      "organization": "Future Business Leaders of America",
+      "resourceId": "r-06",
+      "quantity": 1,
+      "needBy": "2026-12-13",
+      "status": "approved",
+      "note": "Sample projector reservation for a competition presentation practice.",
+      "createdAt": "2026-12-08T14:10:00Z"
+    },
+    {
+      "id": "q-1049",
+      "title": "Yearbook winter portrait station",
+      "organization": "Yearbook",
+      "resourceId": "r-06",
+      "quantity": 1,
+      "needBy": "2026-12-14",
+      "status": "approved",
+      "note": "Sample projector reservation for a portrait backdrop review.",
+      "createdAt": "2026-12-08T12:25:00Z"
+    },
+    {
+      "id": "q-1050",
+      "title": "Warrior News studio presentation",
+      "organization": "Warrior News",
+      "resourceId": "r-06",
+      "quantity": 1,
+      "needBy": "2026-12-12",
+      "status": "checked_out",
+      "note": "Sample projector checkout for a student news presentation.",
+      "createdAt": "2026-12-09T09:05:00Z"
     },
     {
       "id": "q-1044",
@@ -334,6 +367,27 @@
     }
   ],
   "events": [
+    {
+      "id": "e-9",
+      "text": "Warrior News projector checked out",
+      "detail": "Portable projector · Warrior News",
+      "time": "2026-12-09T09:05:00Z",
+      "kind": "checkout"
+    },
+    {
+      "id": "e-7",
+      "text": "FBLA projector request approved",
+      "detail": "Portable projector · 1 unit",
+      "time": "2026-12-08T14:10:00Z",
+      "kind": "approved"
+    },
+    {
+      "id": "e-8",
+      "text": "Yearbook projector request approved",
+      "detail": "Portable projector · 1 unit",
+      "time": "2026-12-08T12:25:00Z",
+      "kind": "approved"
+    },
     {
       "id": "e-1",
       "text": "Multicultural Club request approved",
