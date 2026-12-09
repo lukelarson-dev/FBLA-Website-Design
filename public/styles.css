@@ -214,4 +214,5 @@
 .checkmark-icon{display:block;width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .activity-item{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}.activity-item>div{width:100%;text-align:center}.activity-item .activity-icon{margin:0 auto}.activity-item:not(:last-child):before{display:none}
 .calendar-event{position:relative;padding-right:25px}.calendar-event>div{min-width:0;overflow-wrap:anywhere}.calendar-delete{border:1px solid #e4d7d8;border-radius:5px;background:#fff;color:#8f2833;font:700 10px/1 Arial,sans-serif;cursor:pointer}.calendar-event .calendar-delete{position:absolute;top:3px;right:3px;width:19px;height:19px;padding:0;display:grid;place-items:center}.calendar-agenda .calendar-delete,.review-row .calendar-delete{padding:6px 9px;white-space:nowrap}.calendar-delete:hover{background:#faeeee;border-color:#c68187}.calendar-delete:focus-visible{outline:3px solid #d49ca1;outline-offset:2px}
+@media(max-width:850px){.calendar-grid{display:none}.calendar-agenda{display:block}}
 
