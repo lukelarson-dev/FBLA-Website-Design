@@ -87,6 +87,50 @@
       "checkedOut": 0,
       "location": "Media room",
       "condition": "Excellent"
+    },
+    {
+      "id": "r-09",
+      "name": "Extension cord kit",
+      "category": "Tech",
+      "icon": "cable",
+      "total": 10,
+      "reserved": 0,
+      "checkedOut": 2,
+      "location": "Main storage · cabinet 3",
+      "condition": "Good"
+    },
+    {
+      "id": "r-10",
+      "name": "Robotics tool set",
+      "category": "Creative",
+      "icon": "tools",
+      "total": 5,
+      "reserved": 0,
+      "checkedOut": 1,
+      "location": "Robotics storage · drawer 2",
+      "condition": "Good"
+    },
+    {
+      "id": "r-11",
+      "name": "Folding chair set",
+      "category": "Event gear",
+      "icon": "chair",
+      "total": 24,
+      "reserved": 0,
+      "checkedOut": 0,
+      "location": "Main storage · rack 4",
+      "condition": "Good"
+    },
+    {
+      "id": "r-12",
+      "name": "LED panel light kit",
+      "category": "Media",
+      "icon": "light",
+      "total": 4,
+      "reserved": 0,
+      "checkedOut": 0,
+      "location": "Media room · cabinet 2",
+      "condition": "Excellent"
     }
   ],
   "requests": [
@@ -144,6 +188,94 @@
       "status": "returned",
       "note": "Tables are folded and ready for storage.",
       "createdAt": "2026-11-28T13:30:00Z"
+    },
+    {
+      "id": "q-1031",
+      "title": "Winter showcase stage setup",
+      "organization": "Student Government",
+      "resourceId": "r-09",
+      "quantity": 2,
+      "needBy": "2026-12-12",
+      "status": "checked_out",
+      "note": "Sample checkout in progress.",
+      "createdAt": "2026-11-20T14:10:00Z"
+    },
+    {
+      "id": "q-1030",
+      "title": "Robotics open lab",
+      "organization": "Robotics Club",
+      "resourceId": "r-10",
+      "quantity": 1,
+      "needBy": "2026-12-13",
+      "status": "checked_out",
+      "note": "Sample checkout in progress.",
+      "createdAt": "2026-11-19T12:35:00Z"
+    },
+    {
+      "id": "q-1037",
+      "title": "Community service showcase",
+      "organization": "Key Club",
+      "resourceId": "r-09",
+      "quantity": 2,
+      "needBy": "2026-11-24",
+      "status": "returned",
+      "note": "Sample historical request for the reporting view.",
+      "createdAt": "2026-11-18T15:10:00Z"
+    },
+    {
+      "id": "q-1036",
+      "title": "Robotics scrimmage setup",
+      "organization": "Robotics Club",
+      "resourceId": "r-10",
+      "quantity": 1,
+      "needBy": "2026-11-21",
+      "status": "returned",
+      "note": "Sample historical request for the reporting view.",
+      "createdAt": "2026-11-15T12:25:00Z"
+    },
+    {
+      "id": "q-1035",
+      "title": "Choir recording session",
+      "organization": "Choir",
+      "resourceId": "r-08",
+      "quantity": 1,
+      "needBy": "2026-11-20",
+      "status": "returned",
+      "note": "Sample historical request for the reporting view.",
+      "createdAt": "2026-11-12T14:05:00Z"
+    },
+    {
+      "id": "q-1034",
+      "title": "Student leadership workshop",
+      "organization": "Student Government",
+      "resourceId": "r-11",
+      "quantity": 6,
+      "needBy": "2026-10-30",
+      "status": "returned",
+      "note": "Sample historical request for the reporting view.",
+      "createdAt": "2026-10-25T10:40:00Z"
+    },
+    {
+      "id": "q-1033",
+      "title": "Yearbook portrait lighting",
+      "organization": "Yearbook",
+      "resourceId": "r-12",
+      "quantity": 2,
+      "needBy": "2026-10-28",
+      "status": "declined",
+      "note": "Sample declined request; no equipment was reserved.",
+      "createdAt": "2026-10-21T09:50:00Z"
+    },
+    {
+      "id": "q-1032",
+      "title": "FBLA presentation practice",
+      "organization": "Future Business Leaders of America",
+      "resourceId": "r-06",
+      "quantity": 1,
+      "needBy": "2026-10-24",
+      "status": "returned",
+      "note": "Sample historical request for the reporting view.",
+      "createdAt": "2026-10-17T13:15:00Z"
     }
   ],
   "events": [
@@ -166,6 +298,27 @@
       "text": "Chess invitational tables returned",
       "detail": "Folding table set · Chess",
       "time": "2026-12-05T10:15:00Z",
+      "kind": "return"
+    },
+    {
+      "id": "e-4",
+      "text": "Key Club event gear returned",
+      "detail": "Extension cord kit · 2 units",
+      "time": "2026-11-24T17:10:00Z",
+      "kind": "return"
+    },
+    {
+      "id": "e-5",
+      "text": "Robotics tool set returned",
+      "detail": "Robotics Club · 1 unit",
+      "time": "2026-11-21T16:25:00Z",
+      "kind": "return"
+    },
+    {
+      "id": "e-6",
+      "text": "Choir recording request completed",
+      "detail": "Tripod + light pair · 1 unit",
+      "time": "2026-11-20T15:45:00Z",
       "kind": "return"
     }
   ],
@@ -194,6 +347,11 @@
     { "id": "demo-01", "roomId": "room-01", "title": "Chess club practice", "organization": "Chess", "date": "2026-12-08", "start": "15:00", "end": "16:30", "status": "Sample hold" },
     { "id": "demo-02", "roomId": "room-03", "title": "Winter showcase planning", "organization": "Multicultural Club", "date": "2026-12-10", "start": "15:30", "end": "17:00", "status": "Sample hold" },
     { "id": "demo-03", "roomId": "room-02", "title": "Kindness week prep", "organization": "Hope Squad", "date": "2026-12-12", "start": "10:00", "end": "12:00", "status": "Sample hold" },
-    { "id": "demo-04", "roomId": "room-04", "title": "Editorial meeting", "organization": "Warrior News", "date": "2026-12-15", "start": "15:00", "end": "16:00", "status": "Sample hold" }
+    { "id": "demo-04", "roomId": "room-04", "title": "Editorial meeting", "organization": "Warrior News", "date": "2026-12-15", "start": "15:00", "end": "16:00", "status": "Sample hold" },
+    { "id": "demo-05", "roomId": "room-01", "title": "Robotics build night", "organization": "Robotics Club", "date": "2026-12-17", "start": "15:30", "end": "17:30", "status": "Sample hold" },
+    { "id": "demo-06", "roomId": "room-03", "title": "FBLA regional practice", "organization": "Future Business Leaders of America", "date": "2026-12-18", "start": "15:00", "end": "16:30", "status": "Sample hold" },
+    { "id": "demo-07", "roomId": "room-02", "title": "Yearbook layout session", "organization": "Yearbook", "date": "2026-12-21", "start": "14:30", "end": "16:00", "status": "Sample hold" },
+    { "id": "demo-08", "roomId": "room-04", "title": "Key Club planning huddle", "organization": "Key Club", "date": "2026-12-22", "start": "15:00", "end": "16:00", "status": "Sample hold" },
+    { "id": "demo-09", "roomId": "room-01", "title": "Choir section planning", "organization": "Choir", "date": "2026-12-29", "start": "10:00", "end": "11:30", "status": "Sample hold" }
   ]
 }

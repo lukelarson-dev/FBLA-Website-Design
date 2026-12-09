@@ -93,6 +93,8 @@ test('production mode exposes data without allowing public changes', async () =>
   try {
     const snapshot = await fetch(`${lockedOrigin}/api/snapshot`).then(response => response.json());
     assert.equal(snapshot.readOnly, true);
+    assert.equal(snapshot.resources.length, 12);
+    assert.equal(snapshot.requests.length, 13);
     const attempt = await fetch(`${lockedOrigin}/api/reset`, { method: 'POST' });
     assert.equal(attempt.status, 403);
   } finally {
@@ -104,4 +106,3 @@ after(async () => {
   await new Promise(resolve => server.close(resolve));
   await fs.rm(folder, { recursive: true, force: true });
 });
-

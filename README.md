@@ -30,6 +30,7 @@ For a judge-ready walkthrough and regional setup checklist, see [REGIONAL-DEMO-R
 - Approve or decline requests, then track checkouts and returns.
 - Keep inventory counts in step with reservations and equipment in use.
 - Review a recent activity history.
+- Compare sample request demand by category, see inventory commitments and upcoming room use, then download a combined CSV report.
 - Browse fictional meeting spaces and a sample monthly calendar.
 - Send sample requests for shared gear and rooms, review them as a sample coordinator, and track approval, checkout, and return in one browser.
 - Check for room-time overlaps and browse a calendar; requests stay in that browser only.

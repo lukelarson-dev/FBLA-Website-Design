@@ -12,6 +12,7 @@ This independent example presents a shared resource desk for Weber High School c
 4. **Requests** lets a visitor save an equipment request, then switch to staff preview to approve, check out, return, or decline it.
 5. **Activity** records the sample decisions and handoffs in time order.
 6. **Demo access** switches between member and coordinator previews; the role is stored only in that browser.
+7. **Insights** compares sample request demand by category, inventory units in use, and room holds coming up in the next month. Download a CSV to see the underlying report rows.
 
 To see a complete workflow, add a request, approve it, check it out, then record its return. The counts should move with each step.
 

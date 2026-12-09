@@ -1,6 +1,6 @@
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
-const state = { data: null, page: 'overview', requestFilter: 'all', inventoryFilter: 'All', search: '', calendarMonth: new Date(new Date().getFullYear(), new Date().getMonth(), 1), localBookings: [], localRequests: [], role: 'guest' };
+const state = { data: null, page: 'overview', requestFilter: 'all', inventoryFilter: 'All', search: '', insightPeriod: '90', calendarMonth: new Date(new Date().getFullYear(), new Date().getMonth(), 1), localBookings: [], localRequests: [], role: 'guest' };
 const content = $('#page-content');
 const dialog = $('#request-dialog');
 const resourceDialog = $('#resource-dialog');
@@ -142,6 +142,51 @@ function requestsPage() {
     <div class="toolbar"><div class="filter-tabs" role="group" aria-label="Filter requests by status">${filters.map(filter => `<button class="filter-tab ${state.requestFilter === filter ? 'active' : ''}" data-filter="${filter}">${filter === 'all' ? 'All requests' : esc(statusLabel(filter))}${filter === 'pending' ? ` (${pendingCount})` : ''}</button>`).join('')}</div></div>
     <div class="table-wrap" role="region" aria-label="Equipment requests table" tabindex="0"><table class="data-table"><thead><tr><th scope="col">Plan & group</th><th scope="col">Resource</th><th scope="col">Qty</th><th scope="col">Need by</th><th scope="col">Status</th><th scope="col">Next step</th></tr></thead><tbody>${requests.length ? requests.map(requestTable).join('') : '<tr><td colspan="6" class="empty-state">No requests in this view.</td></tr>'}</tbody></table></div>`;
 }
+function insightRequestRows() {
+  const requests = allRequests();
+  if (state.insightPeriod === 'all') return requests;
+  const cutoff = new Date(); cutoff.setDate(cutoff.getDate() - Number(state.insightPeriod));
+  return requests.filter(item => new Date(item.createdAt || `${item.needBy}T12:00:00`) >= cutoff);
+}
+function insightsPage() {
+  const requests = insightRequestRows();
+  const fulfilled = requests.filter(item => item.status === 'returned').length;
+  const groups = new Set(requests.map(item => item.organization)).size;
+  const resources = state.data.resources.map(item => ({ ...item, used: item.reserved + item.checkedOut, demand: requests.filter(request => request.resourceId === item.id).length }));
+  const categoryDemand = Object.entries(requests.reduce((out, request) => {
+    const category = state.data.resources.find(item => item.id === request.resourceId)?.category || 'Other';
+    out[category] = (out[category] || 0) + 1; return out;
+  }, {})).sort((a,b) => b[1]-a[1]);
+  const maxDemand = Math.max(1, ...categoryDemand.map(([,count]) => count));
+  const totalUnits = resources.reduce((sum,item) => sum + item.total, 0);
+  const usedUnits = resources.reduce((sum,item) => sum + item.used, 0);
+  const utilization = totalUnits ? Math.round(usedUnits / totalUnits * 100) : 0;
+  const today = new Date(); today.setHours(0,0,0,0);
+  const until = new Date(today); until.setDate(until.getDate() + 30);
+  const upcomingBookings = allBookings().filter(item => { const date = new Date(`${item.date}T12:00:00`); return date >= today && date < until; });
+  const roomUsage = (state.data.rooms || []).map(room => {
+    const holds = upcomingBookings.filter(item => item.roomId === room.id);
+    const hours = holds.reduce((sum,item) => { const [sh,sm]=item.start.split(':').map(Number); const [eh,em]=item.end.split(':').map(Number); return sum + (eh*60+em-sh*60-sm)/60; }, 0);
+    return { ...room, holds: holds.length, hours };
+  }).sort((a,b) => b.hours-a.hours);
+  const topGroup = Object.entries(requests.reduce((out,item) => { out[item.organization]=(out[item.organization]||0)+1; return out; }, {})).sort((a,b)=>b[1]-a[1])[0];
+  const rangeLabel = state.insightPeriod === 'all' ? 'All sample history' : `Last ${state.insightPeriod} days`;
+  return `${pageHeading('RESOURCE DESK REPORTS', 'Insights', 'Use request history and current inventory to make better sharing decisions.', '<button class="button button-primary button-small" type="button" data-export-insights>Download CSV report</button>')}
+    <div class="readonly-note" role="note"><span aria-hidden="true">◉</span> Sample insights are calculated from fictional demo records. They are not school inventory or usage statistics.</div>
+    <div class="toolbar insight-toolbar"><span class="insight-range-label">Request history</span><div class="filter-tabs" role="group" aria-label="Choose request history period">${[['30','30 days'],['90','90 days'],['all','All history']].map(([value,label])=>`<button class="filter-tab ${state.insightPeriod===value?'active':''}" data-insight-period="${value}" aria-pressed="${state.insightPeriod===value}">${label}</button>`).join('')}</div><span class="tiny-date">${esc(rangeLabel)}</span></div>
+    <section class="stats-grid insight-stats" aria-label="Sample request insights">
+      <article class="stat-card"><div class="stat-head"><span>Requests received</span><span class="stat-icon orange" aria-hidden="true">↗</span></div><div class="stat-value"><strong>${requests.length}</strong><span>sample requests</span></div><div class="stat-foot">${esc(rangeLabel)}</div></article>
+      <article class="stat-card"><div class="stat-head"><span>Items returned</span><span class="stat-icon green" aria-hidden="true">✓</span></div><div class="stat-value"><strong>${fulfilled}</strong><span>completed handoffs</span></div><div class="stat-foot">Returns recorded in the sample history</div></article>
+      <article class="stat-card"><div class="stat-head"><span>Groups served</span><span class="stat-icon purple" aria-hidden="true">♧</span></div><div class="stat-value"><strong>${groups}</strong><span>unique groups</span></div><div class="stat-foot">${topGroup ? `Most active: ${esc(topGroup[0])}` : 'No requests in this period'}</div></article>
+      <article class="stat-card"><div class="stat-head"><span>Inventory in use</span><span class="stat-icon blue" aria-hidden="true">▦</span></div><div class="stat-value"><strong>${utilization}%</strong><span>of listed units</span></div><div class="stat-foot">${usedUnits} of ${totalUnits} units reserved or checked out</div></article>
+    </section>
+    <div class="insights-grid">
+      <section class="panel insight-panel"><div class="panel-head"><div><h2 class="panel-title">What groups request</h2><p class="panel-subtitle">Requests by equipment category · ${esc(rangeLabel)}</p></div></div><div class="insight-bars">${categoryDemand.length ? categoryDemand.map(([category,count])=>`<div class="insight-bar-row"><div class="insight-bar-label"><span>${esc(category)}</span><strong>${count}</strong></div><div class="insight-track"><span style="width:${Math.round(count/maxDemand*100)}%"></span></div></div>`).join('') : '<p class="empty-state">No requests in this period.</p>'}</div></section>
+      <section class="panel insight-panel"><div class="panel-head"><div><h2 class="panel-title">Inventory availability</h2><p class="panel-subtitle">Most committed resources first</p></div></div><div class="insight-usage">${[...resources].sort((a,b)=>b.used/b.total-a.used/a.total).slice(0,6).map(item=>{const percent=Math.round(item.used/item.total*100);return `<div class="usage-row"><div class="usage-title"><strong>${esc(item.name)}</strong><span>${item.total-item.used} of ${item.total} available</span></div><div class="usage-track" role="img" aria-label="${percent}% of ${esc(item.name)} is committed"><span style="width:${percent}%"></span></div><span class="usage-demand">${item.demand} request${item.demand===1?'':'s'}</span></div>`;}).join('')}</div></section>
+      <section class="panel insight-panel room-insight-panel"><div class="panel-head"><div><h2 class="panel-title">Room use coming up</h2><p class="panel-subtitle">Sample holds during the next 30 days</p></div><button class="text-button" data-nav="spaces">Open calendar</button></div><div class="room-insight-list">${roomUsage.map(room=>`<div class="room-insight-row"><div><strong>${esc(room.name)}</strong><span>${room.capacity} seats · ${room.holds} sample hold${room.holds===1?'':'s'}</span></div><strong>${room.hours} hr${room.hours===1?'':'s'}</strong></div>`).join('')}</div></section>
+      <section class="panel insight-note-panel"><p class="eyebrow">A DECISION THIS VIEW CAN SUPPORT</p><h2>Plan the next shared purchase.</h2><p>Compare category demand with what is already committed. A busy category and a high usage rate could signal that groups need more units or a better checkout schedule.</p><div class="insight-callout"><strong>Current sample leader</strong><span>${topGroup ? `${esc(topGroup[0])} has ${topGroup[1]} requests in this period.` : 'No group activity in this period.'}</span></div></section>
+    </div>`;
+}
 function activityPage() {
   return `${pageHeading('RECENT HANDOFFS', 'Activity', 'Review approvals, checkouts, and returns in one timeline.')}
     <section class="panel"><div class="panel-head"><div><h2 class="panel-title">Latest updates</h2><p class="panel-subtitle">Most recent changes first</p></div><span class="tiny-date">${state.data.events.length} events</span></div><div class="activity-list">${state.data.events.map(activityMarkup).join('') || '<div class="empty-state">No activity yet.</div>'}</div></section>`;
@@ -166,7 +211,7 @@ function spacesPage() {
 }
 function render() {
   if (!state.data) return;
-  const names = { overview: 'Overview', inventory: 'Inventory', spaces: 'Room calendar', requests: 'Requests', activity: 'Activity' };
+  const names = { overview: 'Overview', inventory: 'Inventory', spaces: 'Room calendar', requests: 'Requests', insights: 'Insights', activity: 'Activity' };
   $('#crumb-current').textContent = names[state.page];
   $$('.nav-item').forEach(item => {
     const active = item.dataset.page === state.page;
@@ -183,7 +228,7 @@ function render() {
   $('#new-request-top').hidden = false;
   $('#request-intro').textContent = state.data.readOnly ? 'This example request is saved only in this browser.' : 'Tell the resource desk what your group needs.';
   $('#request-submit').textContent = state.data.readOnly ? 'Save sample request' : 'Send request';
-  content.innerHTML = ({ overview, inventory: inventoryPage, spaces: spacesPage, requests: requestsPage, activity: activityPage })[state.page]();
+  content.innerHTML = ({ overview, inventory: inventoryPage, spaces: spacesPage, requests: requestsPage, insights: insightsPage, activity: activityPage })[state.page]();
   const heroImage = $('.hero-art img');
   heroImage?.addEventListener('error', () => {
     const fallback = document.createElement('div');
@@ -195,6 +240,24 @@ function render() {
   const search = $('#inventory-search');
   if (search) search.addEventListener('input', () => { state.search = search.value; const cursor = search.selectionStart; render(); $('#inventory-search').focus(); $('#inventory-search').setSelectionRange(cursor, cursor); });
   $('#category-filter')?.addEventListener('change', event => { state.inventoryFilter = event.target.value; render(); });
+}
+function exportInsights() {
+  const requests = insightRequestRows();
+  const quote = value => `"${String(value ?? '').replaceAll('"','""')}"`;
+  const rows = [['Report type','Name','Category','Requests in selected period','Total units','In use','Available','Upcoming holds','Upcoming hours']];
+  for (const item of state.data.resources) {
+    const count = requests.filter(request=>request.resourceId===item.id).length;
+    rows.push(['Inventory',item.name,item.category,count,item.total,item.reserved+item.checkedOut,item.available,'','']);
+  }
+  const start = new Date(); start.setHours(0,0,0,0); const end = new Date(start); end.setDate(end.getDate()+30);
+  for (const room of state.data.rooms || []) {
+    const holds=allBookings().filter(item=>item.roomId===room.id&&new Date(`${item.date}T12:00:00`)>=start&&new Date(`${item.date}T12:00:00`)<end);
+    const hours=holds.reduce((sum,item)=>{const [sh,sm]=item.start.split(':').map(Number);const [eh,em]=item.end.split(':').map(Number);return sum+(eh*60+em-sh*60-sm)/60;},0);
+    rows.push(['Room use',room.name,room.type,'',room.capacity,'','',holds.length,hours]);
+  }
+  const blob=new Blob([`\uFEFF${rows.map(row=>row.map(quote).join(',')).join('\r\n')}`],{type:'text/csv;charset=utf-8'});
+  const url=URL.createObjectURL(blob); const link=document.createElement('a'); link.href=url; link.download='kitline-sample-resource-report.csv'; link.click(); URL.revokeObjectURL(url);
+  showToast('Sample inventory and room report downloaded.');
 }
 function openBooking(roomId = '') {
   const form = $('#booking-form'); form.reset();
@@ -246,6 +309,9 @@ function openResource() {
 document.addEventListener('click', async event => {
   const nav = event.target.closest('[data-page], [data-nav]');
   if (nav) { state.page = nav.dataset.page || nav.dataset.nav; state.search = ''; render(); $('#main').focus({ preventScroll: true }); return; }
+  const period = event.target.closest('[data-insight-period]');
+  if (period) { state.insightPeriod = period.dataset.insightPeriod; render(); return; }
+  if (event.target.closest('[data-export-insights]')) { exportInsights(); return; }
   if (event.target.closest('#new-request-top, [data-open-request]')) { openRequest(); return; }
   if (event.target.closest('[data-open-resource]')) { openResource(); return; }
   const book = event.target.closest('[data-book-room]'); if (book) { openBooking(book.dataset.bookRoom); return; }

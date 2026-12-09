@@ -73,7 +73,7 @@ async function handleApi(req, res, url, file = DATA_FILE, readOnly = false) {
   const state = await readState(file);
   const send = (status, value) => { res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }); res.end(JSON.stringify(value)); };
 
-  if (req.method === 'GET' && url.pathname === '/api/snapshot') return send(200, snapshot(state, readOnly));
+  if (req.method === 'GET' && url.pathname === '/api/snapshot') return send(200, snapshot(readOnly ? clone(seed) : state, readOnly));
   if (readOnly && req.method !== 'GET') return send(403, { error: 'This workspace is currently read-only.' });
   if (req.method === 'POST' && url.pathname === '/api/reset') {
     const fresh = clone(seed);
@@ -172,4 +172,3 @@ if (require.main === module) {
 }
 
 module.exports = { createServer, readState, writeState, snapshot, available, seed };
-
