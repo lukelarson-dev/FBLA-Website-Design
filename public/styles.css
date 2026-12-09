@@ -156,6 +156,9 @@
 @media(max-width:1050px){.app-shell{padding-left:215px}}
 @media(max-width:800px){.app-shell{padding-left:68px}.sidebar{padding-top:56px}}
 @media(max-width:560px){.app-shell{padding-left:0}.sidebar{top:auto;right:0;left:0;bottom:0;height:61px;overflow:visible;padding-top:4px;border:0;border-top:1px solid var(--line)}}
+.topbar{position:sticky;top:0;z-index:15;background:#fbfcfa}
+.recommendation-card-critical{padding-left:10px;padding-right:10px;border-left:3px solid #b43b3f;background:#fff8f7}
+.recommendation-flag-critical{background:#f8e1df;color:#8f292d}
 .source-list{display:grid;gap:18px}
 .source-list h3{margin:0 0 8px;color:#302a2b;font-size:15px}
 .source-list ul{display:grid;gap:10px;margin:0;padding-left:20px;color:#51494b;font-size:14px;line-height:1.5}
