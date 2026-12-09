@@ -6,6 +6,7 @@ const dialog = $('#request-dialog');
 const resourceDialog = $('#resource-dialog');
 const bookingDialog = $('#booking-dialog');
 const sourcesDialog = $('#sources-dialog');
+const policyDialog = $('#policy-dialog');
 try { state.localBookings = JSON.parse(localStorage.getItem('kitline-demo-room-requests') || '[]'); } catch { state.localBookings = []; }
 try { state.deletedRoomReservationIds = JSON.parse(localStorage.getItem('kitline-deleted-room-reservations') || '[]'); } catch { state.deletedRoomReservationIds = []; }
 try { state.localRequests = JSON.parse(localStorage.getItem('kitline-demo-resource-requests') || '[]'); } catch { state.localRequests = []; }
@@ -400,6 +401,8 @@ document.addEventListener('click', async event => {
   if (event.target.closest('[data-close-booking]')) { bookingDialog.close(); return; }
   if (event.target.closest('[data-open-sources]')) { sourcesDialog.showModal(); return; }
   if (event.target.closest('[data-close-sources]')) { sourcesDialog.close(); return; }
+  if (event.target.closest('[data-open-policy]')) { policyDialog.showModal(); return; }
+  if (event.target.closest('[data-close-policy]')) { policyDialog.close(); return; }
   const filter = event.target.closest('[data-filter]');
   if (filter) { state.requestFilter = filter.dataset.filter; render(); return; }
   const demoRequestAction = event.target.closest('[data-demo-request]');
@@ -450,6 +453,7 @@ $('#request-form').addEventListener('submit', async event => {
   submit.disabled = true;
   const form = new FormData(event.currentTarget);
   const payload = Object.fromEntries(form.entries());
+  delete payload.demoConsent;
   try {
     if (state.data.readOnly) {
       const demoRequest={...payload,quantity:Number(payload.quantity),id:`local-request-${Date.now()}`,status:'pending',createdAt:new Date().toISOString()};
@@ -471,6 +475,7 @@ $('#resource-form').addEventListener('submit', async event => {
   const submit = $('button[type="submit"]', event.currentTarget);
   submit.disabled = true;
   const payload = Object.fromEntries(new FormData(event.currentTarget).entries());
+  delete payload.demoConsent;
   try {
     state.data = await api('/api/resources', { method: 'POST', body: JSON.stringify(payload) });
     resourceDialog.close();
@@ -482,6 +487,7 @@ $('#resource-form').addEventListener('submit', async event => {
 $('#booking-form').addEventListener('submit', event => {
   event.preventDefault();
   const form = Object.fromEntries(new FormData(event.currentTarget).entries());
+  delete form.demoConsent;
   if (new Date(`${form.date}T${form.start}:00`) <= new Date()) return showToast('Choose a future start time.');
   if (form.end <= form.start) return showToast('Choose an end time after the start time.');
   const overlaps = allBookings().some(item => item.roomId===form.roomId && item.date===form.date && form.start < item.end && form.end > item.start);
@@ -496,5 +502,6 @@ $('#request-dialog').addEventListener('click', event => { if (event.target === d
 $('#resource-dialog').addEventListener('click', event => { if (event.target === resourceDialog) resourceDialog.close(); });
 $('#booking-dialog').addEventListener('click', event => { if (event.target === bookingDialog) bookingDialog.close(); });
 $('#sources-dialog').addEventListener('click', event => { if (event.target === sourcesDialog) sourcesDialog.close(); });
+$('#policy-dialog').addEventListener('click', event => { if (event.target === policyDialog) policyDialog.close(); });
 $('#access-dialog').addEventListener('click', event => { if (event.target === $('#access-dialog')) $('#access-dialog').close(); });
 loadSnapshot();
