@@ -42,7 +42,7 @@
         <div class="topbar-right"><button id="profile-options-top" class="button button-quiet button-small" type="button">Guest preview</button><button id="new-request-top" class="button button-primary button-small" aria-label="Create an equipment request" type="button"><span aria-hidden="true">＋</span> Request equipment</button></div>
       </header>
       <div id="page-content" class="page-content" aria-live="polite"><div class="loading-state" role="status">Loading the sample resource desk…</div></div>
-      <footer class="app-footer"><span>Kitline <span aria-hidden="true">·</span> Weber High example workspace</span><span>Independent sample, not an official school service</span><button class="footer-link" type="button" data-open-sources>Sources &amp; project notes</button></footer>
+      <footer class="app-footer"><span>Kitline <span aria-hidden="true">·</span> Weber High example workspace</span><span>Independent sample, not an official school service</span><button class="footer-link" type="button" data-open-policy>Privacy &amp; use</button><button class="footer-link" type="button" data-open-sources>Sources &amp; project notes</button></footer>
     </main>
   </div>
   <dialog id="request-dialog" class="modal">
@@ -52,6 +52,7 @@
       <div class="field-grid"><label class="field-label" for="request-org">Your group<input id="request-org" name="organization" list="org-options" maxlength="60" required placeholder="Choose or enter a group"><datalist id="org-options"></datalist></label><label class="field-label" for="request-date">Needed by<input id="request-date" name="needBy" type="date" required></label></div>
       <div class="field-grid"><label class="field-label" for="request-resource">Resource<select id="request-resource" name="resourceId" required></select></label><label class="field-label" for="request-quantity">How many?<input id="request-quantity" name="quantity" type="number" min="1" max="20" value="1" required></label></div>
       <label class="field-label" for="request-note">Anything the team should know?<textarea id="request-note" name="note" maxlength="240" rows="3" placeholder="Optional details"></textarea></label>
+      <label class="consent-check"><input type="checkbox" name="demoConsent" required><span>I understand this is an independent demo and will use fictional details only. <button class="inline-policy" type="button" data-open-policy>Privacy &amp; terms</button></span></label>
       <div class="modal-actions"><button class="button button-quiet" type="button" data-close>Cancel</button><button id="request-submit" class="button button-primary" type="submit">Send request</button></div>
     </form>
   </dialog>
@@ -61,6 +62,7 @@
       <label class="field-label" for="resource-name">Resource name<input id="resource-name" name="name" maxlength="70" required placeholder="e.g. Portable speaker"></label>
       <div class="field-grid"><label class="field-label" for="resource-category">Category<select id="resource-category" name="category" required><option>Audio</option><option>Event gear</option><option>Media</option><option>Creative</option><option>Tech</option><option>Other</option></select></label><label class="field-label" for="resource-total">Units available<input id="resource-total" name="total" type="number" min="1" max="100" value="1" required></label></div>
       <label class="field-label" for="resource-location">Where is it kept?<input id="resource-location" name="location" maxlength="80" placeholder="e.g. Activities storage · cabinet 2"></label>
+      <label class="consent-check"><input type="checkbox" name="demoConsent" required><span>I understand this is an independent demo and will use fictional details only. <button class="inline-policy" type="button" data-open-policy>Privacy &amp; terms</button></span></label>
       <div class="modal-actions"><button class="button button-quiet" type="button" data-close-resource>Cancel</button><button class="button button-primary" type="submit">Add to inventory</button></div>
     </form>
   </dialog>
@@ -71,6 +73,7 @@
       <label class="field-label" for="booking-title">What is the event?<input id="booking-title" name="title" maxlength="80" required placeholder="e.g. Chess club practice"></label>
       <div class="field-grid"><label class="field-label" for="booking-org">Club or group<input id="booking-org" name="organization" list="booking-org-options" maxlength="60" required placeholder="Choose or enter a group"><datalist id="booking-org-options"></datalist></label><label class="field-label" for="booking-date">Date<input id="booking-date" name="date" type="date" required></label></div>
       <div class="field-grid"><label class="field-label" for="booking-start">Starts<select id="booking-start" name="start" required></select></label><label class="field-label" for="booking-end">Ends<select id="booking-end" name="end" required></select></label></div>
+      <label class="consent-check"><input type="checkbox" name="demoConsent" required><span>I understand this is an independent demo and will use fictional details only. <button class="inline-policy" type="button" data-open-policy>Privacy &amp; terms</button></span></label>
       <div class="modal-actions"><button class="button button-quiet" type="button" data-close-booking>Cancel</button><button class="button button-primary" type="submit">Send sample request</button></div>
     </form>
   </dialog>
@@ -98,6 +101,15 @@
         </ul></section>
         <p class="source-note">All equipment, room names, locations, availability, requests, and activity shown here are fictional. Demo requests stay in the current browser and do not reserve school property. No student information is used.</p>
       </div>
+    </div>
+  </dialog>
+  <dialog id="policy-dialog" class="modal">
+    <div class="modal-form policy-content">
+      <div class="modal-top"><div><p class="eyebrow">SITE INFORMATION</p><h2>Privacy &amp; use</h2><p class="modal-intro">A short guide to this independent example.</p></div><button class="icon-button" type="button" data-close-policy aria-label="Close privacy and use information">×</button></div>
+      <section id="privacy"><h3>Privacy</h3><p>This example is not operated or approved by Weber High School or Weber School District. Do not enter real names, contact details, student records, or other private information. Use fictional details only.</p><p>Requests and preview settings are saved in this browser using local storage. The production demo is read-only; your sample submissions do not reserve real rooms or equipment. Browser data can be cleared in your browser settings.</p></section>
+      <section id="cookies"><h3>Cookies and browser storage</h3><p>This site does not set cookies or use advertising trackers. It uses local storage to remember demo requests and your preview role on this device.</p></section>
+      <section id="terms"><h3>Use of this example</h3><p>Use the site as a fictional project example. Room names, inventory, requests, availability, and activity are sample information. Do not rely on it to arrange school facilities or equipment.</p><p>Before any real school use, the school or district would need to approve the service, privacy notice, data handling, access controls, and retention plan. This page is an informational demo notice, not a legal agreement.</p></section>
+      <div class="modal-actions"><button class="button button-primary" type="button" data-close-policy>Close</button></div>
     </div>
   </dialog>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
