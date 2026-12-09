@@ -146,6 +146,61 @@
       "createdAt": "2026-12-05T14:20:00Z"
     },
     {
+      "id": "q-1047",
+      "title": "Key Club winter service table",
+      "organization": "Key Club",
+      "resourceId": "r-04",
+      "quantity": 2,
+      "needBy": "2026-12-16",
+      "status": "pending",
+      "note": "Tables for a sample volunteer sign-up and supply station.",
+      "createdAt": "2026-12-08T15:10:00Z"
+    },
+    {
+      "id": "q-1046",
+      "title": "Art Club poster workshop",
+      "organization": "Art Club",
+      "resourceId": "r-07",
+      "quantity": 2,
+      "needBy": "2026-12-15",
+      "status": "approved",
+      "note": "Signage for a sample student art display.",
+      "createdAt": "2026-12-07T12:30:00Z"
+    },
+    {
+      "id": "q-1045",
+      "title": "Latinos in Action winter showcase",
+      "organization": "Latinos in Action",
+      "resourceId": "r-06",
+      "quantity": 1,
+      "needBy": "2026-12-19",
+      "status": "pending",
+      "note": "Projector request for a sample club presentation.",
+      "createdAt": "2026-12-06T10:45:00Z"
+    },
+    {
+      "id": "q-1044",
+      "title": "FFA community night seating",
+      "organization": "Future Farmers of America",
+      "resourceId": "r-11",
+      "quantity": 8,
+      "needBy": "2026-11-30",
+      "status": "returned",
+      "note": "Sample historical request; chairs were returned after the event.",
+      "createdAt": "2026-11-27T16:20:00Z"
+    },
+    {
+      "id": "q-1043",
+      "title": "Robotics Club demo lighting",
+      "organization": "Robotics Club",
+      "resourceId": "r-12",
+      "quantity": 1,
+      "needBy": "2026-11-28",
+      "status": "declined",
+      "note": "Sample declined request; no equipment was reserved.",
+      "createdAt": "2026-11-25T09:15:00Z"
+    },
+    {
       "id": "q-1041",
       "title": "Winter culture showcase",
       "organization": "Multicultural Club",
