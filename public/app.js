@@ -5,6 +5,7 @@ const content = $('#page-content');
 const dialog = $('#request-dialog');
 const resourceDialog = $('#resource-dialog');
 const bookingDialog = $('#booking-dialog');
+const sourcesDialog = $('#sources-dialog');
 try { state.localBookings = JSON.parse(localStorage.getItem('kitline-demo-room-requests') || '[]'); } catch { state.localBookings = []; }
 try { state.localRequests = JSON.parse(localStorage.getItem('kitline-demo-resource-requests') || '[]'); } catch { state.localRequests = []; }
 try { state.role = localStorage.getItem('kitline-demo-role') || 'guest'; } catch {}
@@ -256,6 +257,8 @@ document.addEventListener('click', async event => {
   if (event.target.closest('[data-close]')) { dialog.close(); return; }
   if (event.target.closest('[data-close-resource]')) { resourceDialog.close(); return; }
   if (event.target.closest('[data-close-booking]')) { bookingDialog.close(); return; }
+  if (event.target.closest('[data-open-sources]')) { sourcesDialog.showModal(); return; }
+  if (event.target.closest('[data-close-sources]')) { sourcesDialog.close(); return; }
   const filter = event.target.closest('[data-filter]');
   if (filter) { state.requestFilter = filter.dataset.filter; render(); return; }
   const action = event.target.closest('[data-action]');
@@ -330,6 +333,7 @@ $('#booking-form').addEventListener('submit', event => {
 $('#request-dialog').addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
 $('#resource-dialog').addEventListener('click', event => { if (event.target === resourceDialog) resourceDialog.close(); });
 $('#booking-dialog').addEventListener('click', event => { if (event.target === bookingDialog) bookingDialog.close(); });
+$('#sources-dialog').addEventListener('click', event => { if (event.target === sourcesDialog) sourcesDialog.close(); });
 $('#access-dialog').addEventListener('click', event => { if (event.target === $('#access-dialog')) $('#access-dialog').close(); });
 loadSnapshot();
 

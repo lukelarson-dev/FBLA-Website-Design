@@ -140,6 +140,15 @@
 .toast{font-size:14px}
 .hero-link,.text-button{font-size:14px}
 .text-button{white-space:nowrap;flex:none}
+.app-footer{align-items:center;gap:12px;flex-wrap:wrap}
+.footer-link{border:0;padding:4px 0;background:transparent;color:#6f343a;font:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.footer-link:hover{color:#171416}
+#sources-dialog .modal-form{max-height:calc(100dvh - 35px);overflow:auto}
+.source-list{display:grid;gap:18px}
+.source-list h3{margin:0 0 8px;color:#302a2b;font-size:15px}
+.source-list ul{display:grid;gap:10px;margin:0;padding-left:20px;color:#51494b;font-size:14px;line-height:1.5}
+.source-list a{color:#7b202c;font-weight:600;text-underline-offset:3px}
+.source-note{margin:0;padding:13px 14px;border:1px solid #ead5d7;border-radius:10px;background:#fff8f8;color:#51494b;font-size:14px;line-height:1.5}
 .table-wrap{max-width:100%;overflow:auto;overscroll-behavior-x:contain}
 .calendar-agenda,.calendar-empty{display:none}
 .calendar-agenda{margin:0;padding:0;list-style:none}
@@ -192,6 +201,8 @@
   .modal-form{padding:18px}
   .modal-top h2{font-size:24px}
   .app-footer{font-size:11px}
+  .app-footer{justify-content:flex-start}
+  .footer-link{font-size:13px}
   .nav-item,.nav-item:not(.active){font-size:12px}
   .nav-count{right:calc(50% - 22px)}
   .role-option span{font-size:14px}

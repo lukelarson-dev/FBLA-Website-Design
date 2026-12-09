@@ -3,8 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f7f5f5">
+  <meta name="theme-color" content="#b21f2d">
   <meta name="description" content="A sample resource desk workspace inspired by Weber High School.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Kitline — Weber High resource desk">
+  <meta property="og:description" content="A sample equipment catalog, room calendar, and request workflow for Weber High clubs.">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <title>Kitline — Weber High resource desk</title>
   <link rel="stylesheet" href="/styles.css">
   <script src="/app.js" defer></script>
@@ -36,12 +40,12 @@
         <div class="topbar-right"><button id="profile-options-top" class="button button-quiet button-small" type="button">Guest preview</button><button id="new-request-top" class="button button-primary button-small" aria-label="Create an equipment request" type="button"><span aria-hidden="true">＋</span> Request equipment</button></div>
       </header>
       <div id="page-content" class="page-content" aria-live="polite"></div>
-      <footer class="app-footer"><span>Kitline <span aria-hidden="true">·</span> Weber High example workspace</span><span>Independent sample, not an official school service</span></footer>
+      <footer class="app-footer"><span>Kitline <span aria-hidden="true">·</span> Weber High example workspace</span><span>Independent sample, not an official school service</span><button class="footer-link" type="button" data-open-sources>Sources &amp; project notes</button></footer>
     </main>
   </div>
   <dialog id="request-dialog" class="modal">
     <form id="request-form" class="modal-form">
-      <div class="modal-top"><div><p class="eyebrow">RESOURCE REQUEST</p><h2>Plan something good.</h2><p id="request-intro" class="modal-intro">Tell the resource desk what your group needs.</p></div><button class="icon-button" type="button" data-close aria-label="Close dialog">×</button></div>
+      <div class="modal-top"><div><p class="eyebrow">RESOURCE REQUEST</p><h2>Equipment request</h2><p id="request-intro" class="modal-intro">Tell the resource desk what your group needs.</p></div><button class="icon-button" type="button" data-close aria-label="Close dialog">×</button></div>
       <label class="field-label" for="request-title">What are you planning?<input id="request-title" name="title" maxlength="90" required placeholder="e.g. Winter chess invitational"></label>
       <div class="field-grid"><label class="field-label" for="request-org">Your group<input id="request-org" name="organization" list="org-options" maxlength="60" required placeholder="Choose or enter a group"><datalist id="org-options"></datalist></label><label class="field-label" for="request-date">Needed by<input id="request-date" name="needBy" type="date" required></label></div>
       <div class="field-grid"><label class="field-label" for="request-resource">Resource<select id="request-resource" name="resourceId" required></select></label><label class="field-label" for="request-quantity">How many?<input id="request-quantity" name="quantity" type="number" min="1" max="20" value="1" required></label></div>
@@ -51,7 +55,7 @@
   </dialog>
   <dialog id="resource-dialog" class="modal">
     <form id="resource-form" class="modal-form">
-      <div class="modal-top"><div><p class="eyebrow">INVENTORY</p><h2>Add a shared resource.</h2><p class="modal-intro">Give campus groups one more thing to share.</p></div><button class="icon-button" type="button" data-close-resource aria-label="Close dialog">×</button></div>
+      <div class="modal-top"><div><p class="eyebrow">INVENTORY</p><h2>Add a resource</h2><p class="modal-intro">Record an item, its quantity, and where it is stored.</p></div><button class="icon-button" type="button" data-close-resource aria-label="Close dialog">×</button></div>
       <label class="field-label" for="resource-name">Resource name<input id="resource-name" name="name" maxlength="70" required placeholder="e.g. Portable speaker"></label>
       <div class="field-grid"><label class="field-label" for="resource-category">Category<select id="resource-category" name="category" required><option>Audio</option><option>Event gear</option><option>Media</option><option>Creative</option><option>Tech</option><option>Other</option></select></label><label class="field-label" for="resource-total">Units available<input id="resource-total" name="total" type="number" min="1" max="100" value="1" required></label></div>
       <label class="field-label" for="resource-location">Where is it kept?<input id="resource-location" name="location" maxlength="80" placeholder="e.g. Activities storage · cabinet 2"></label>
@@ -75,6 +79,22 @@
         <button class="role-option" type="button" data-role="member"><strong>Club member</strong><span>Explore the catalog and send sample room requests.</span></button>
         <button class="role-option" type="button" data-role="coordinator"><strong>Staff coordinator</strong><span>Review or approve sample requests saved in this browser.</span></button>
         <button class="role-option role-guest" type="button" data-role="guest"><strong>Continue as visitor</strong><span>Browse without choosing a role.</span></button>
+      </div>
+    </div>
+  </dialog>
+  <dialog id="sources-dialog" class="modal">
+    <div class="modal-form">
+      <div class="modal-top"><div><p class="eyebrow">PROJECT NOTES</p><h2>Sources &amp; example data</h2><p class="modal-intro">Kitline is an independent competition example. It is not run by Weber High School or Weber School District.</p></div><button class="icon-button" type="button" data-close-sources aria-label="Close sources and project notes">×</button></div>
+      <div class="source-list">
+        <section><h3>School references</h3><ul>
+          <li><a href="https://www.weber.k12.ut.us/o/whs/page/clubs-and-groups" target="_blank" rel="noopener noreferrer">Weber High School clubs and groups</a> — source for example organization names.</li>
+          <li><a href="https://www.weber.k12.ut.us/o/whs" target="_blank" rel="noopener noreferrer">Weber High School homepage</a> — source for the Centennial banner shown on the overview.</li>
+          <li><a href="https://uhsaa.org/school-directory/?Reg=1&amp;id=Weber&amp;schoolID=131" target="_blank" rel="noopener noreferrer">UHSAA Weber school directory</a> — reference for school colors.</li>
+        </ul></section>
+        <section><h3>Accessibility reference</h3><ul>
+          <li><a href="https://www.w3.org/TR/WCAG22/" target="_blank" rel="noopener noreferrer">W3C Web Content Accessibility Guidelines 2.2</a> — design reference; this project has not had an independent accessibility audit.</li>
+        </ul></section>
+        <p class="source-note">All equipment, room names, locations, availability, requests, and activity shown here are fictional. Demo requests stay in the current browser and do not reserve school property. No student information is used.</p>
       </div>
     </div>
   </dialog>
